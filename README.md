@@ -5,7 +5,7 @@ Page: `/private-dining` (the home page `/` redirects there).
 
 - **Live URL:** https://casa-lucia-private-dining.vercel.app/private-dining
 - **Repo:** https://github.com/AnkitBali/casa-lucia-private-dining
-- **Stack:** Next.js 16 (App Router), TypeScript, Tailwind CSS v4, `next/font`, `next/image`, Sanity (headless CMS, optional)
+- **Stack:** Next.js 16 (App Router), TypeScript, Tailwind CSS v4, `next/font`, `next/image`, Sanity (headless CMS)
 
 ```bash
 npm install
@@ -17,7 +17,7 @@ npm run build && npm start
 
 The page copy lives in two places, in this order:
 
-1. **Sanity Studio at [`/studio`](https://casa-lucia-private-dining.vercel.app/studio)** (when a Sanity project is connected). One "Private dining page" document holds the hero, intro, spaces, set menus, minimum spend, FAQs, the "Good to know" tiles, the photos and the page title/description. Fields are grouped into tabs (SEO, Hero, Spaces, Set menus, FAQs) so the SEO team can find things without reading code.
+1. **Sanity Studio at [`/studio`](https://casa-lucia-private-dining.vercel.app/studio)**, connected to Sanity project `5qw6wh9e` (public `production` dataset). Editors sign in with their Sanity account; ask me for an invite. One "Private dining page" document holds the hero, intro, spaces, set menus, minimum spend, FAQs, the "Good to know" tiles, the photos and the page title/description. Fields are grouped into tabs (SEO, Hero, Spaces, Set menus, FAQs) so the SEO team can find things without reading code.
 2. **[`lib/content.ts`](lib/content.ts)** is the fallback and the seed. If Sanity isn't configured, is unreachable, or an editor leaves a field empty, the page uses this file, so the site can never break because of the CMS.
 
 Business facts that feed the Restaurant schema (address, phone, email, opening hours) stay in `lib/content.ts` on purpose: they rarely change, and a typo there would break structured data.
@@ -26,9 +26,11 @@ The visible page, the FAQPage schema and the Restaurant schema's Offers all come
 
 ### How Sanity keeps the page fast
 
-The page is still **static**. [`lib/getContent.ts`](lib/getContent.ts) fetches from Sanity on the server at build time, with a cache tag. When an editor publishes, a Sanity webhook calls [`/api/revalidate`](app/api/revalidate/route.ts), which checks the signature and expires that tag, so the next request rebuilds the page with the new copy. Visitors never wait on Sanity, no Sanity JavaScript ships to `/private-dining` (the Studio's code only loads on `/studio`), and Sanity photos are served through `next/image` like the local ones.
+The page is still **static**. [`lib/getContent.ts`](lib/getContent.ts) fetches from Sanity on the server at build time, with a cache tag. When an editor publishes, a Sanity webhook calls [`/api/revalidate`](app/api/revalidate/route.ts), which checks the signature and expires that tag, so the next request rebuilds the page with the new copy. Tested on the live site: an edit in Sanity showed on the page about 7 seconds later. Visitors never wait on Sanity, no Sanity JavaScript ships to `/private-dining` (the Studio's code only loads on `/studio`), and Sanity photos are served through `next/image` like the local ones.
 
 ### Connecting a Sanity project
+
+The live site is already connected. These steps are for setting up your own copy.
 
 ```bash
 npx sanity login
@@ -51,7 +53,7 @@ npx sanity cors add https://casa-lucia-private-dining.vercel.app --credentials
 npm run sanity:seed   # copies lib/content.ts and the photos into Sanity
 ```
 
-Finally, in sanity.io/manage → API → Webhooks, add a webhook: URL `https://casa-lucia-private-dining.vercel.app/api/revalidate`, dataset `production`, trigger on create/update, filter `_type == "privateDiningPage"`, projection `{_type}`, and the same secret.
+Finally, in sanity.io/manage → API → Webhooks, add a webhook: URL `https://casa-lucia-private-dining.vercel.app/api/revalidate`, dataset `production`, trigger on create/update/delete, filter `_type == "privateDiningPage"`, projection `{_type}`, and the same secret.
 
 Other optional env vars: `NEXT_PUBLIC_SITE_URL` (canonical origin; defaults to the Vercel production URL) and `NEXT_PUBLIC_GTM_ID` (defaults to `GTM-XXXXXXX`).
 
