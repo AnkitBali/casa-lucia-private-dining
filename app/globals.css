@@ -2,8 +2,9 @@
 
 @theme inline {
   --color-terracotta: #b4532a;
-  --color-terracotta-dark: #8f3f1d; /* AA contrast on cream */
+  --color-terracotta-dark: #8f3f1d; /* AA contrast for small text and buttons */
   --color-olive: #5e6b3a;
+  --color-olive-dark: #47512b;
   --color-cream: #f6efe4;
   --color-cream-dark: #ece2d2;
   --color-charcoal: #222222;
@@ -13,7 +14,6 @@
 
 html {
   scroll-behavior: smooth;
-  scroll-padding-top: 1rem;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -28,7 +28,23 @@ body {
   font-family: var(--font-inter), system-ui, sans-serif;
 }
 
+.font-serif {
+  font-variation-settings: "SOFT" 50;
+}
+
+/* Small caps label with letter-spacing, used across sections */
+.eyebrow {
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+
 :focus-visible {
-  outline: 3px solid var(--color-charcoal);
-  outline-offset: 2px;
+  outline: 3px solid var(--color-terracotta);
+  outline-offset: 3px;
+}
+
+section[id] {
+  scroll-margin-top: 1rem;
 }
