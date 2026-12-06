@@ -23,7 +23,7 @@ declare global {
 const initialState: EnquiryState = { status: "idle", values: emptyValues, errors: {} };
 
 const field =
-  "mt-1.5 block w-full min-h-12 rounded-sm border border-charcoal/35 bg-white px-3 py-2 text-base text-charcoal focus:border-terracotta";
+  "mt-1.5 block w-full min-h-12 rounded-sm border border-ink/35 bg-white px-3 py-2 text-base text-charcoal focus:border-terracotta dark:bg-surface-2 dark:text-ink";
 
 function Field({
   id,
@@ -43,7 +43,7 @@ function Field({
       </label>
       {children}
       {error && (
-        <p id={`${id}-error`} className="mt-1 text-sm font-medium text-red-800">
+        <p id={`${id}-error`} className="mt-1 text-sm font-medium text-red-800 dark:text-red-300">
           {error}
         </p>
       )}
@@ -108,7 +108,7 @@ export default function EnquiryForm({ spaces }: { spaces: SpaceInfo[] }) {
         ref={successRef}
         tabIndex={-1}
         role="status"
-        className="rounded-sm bg-cream p-8 text-charcoal shadow-xl outline-none md:p-10"
+        className="rounded-sm bg-surface p-8 text-ink shadow-xl outline-none md:p-10"
       >
         <h3 className="font-serif text-2xl font-semibold">Thank you. Your enquiry is in.</h3>
         <p className="mt-3 text-lg">
@@ -131,7 +131,7 @@ export default function EnquiryForm({ spaces }: { spaces: SpaceInfo[] }) {
       action={action}
       onSubmit={onSubmit}
       noValidate
-      className="space-y-5 rounded-sm bg-cream p-6 text-charcoal shadow-xl md:p-10"
+      className="space-y-5 rounded-sm bg-surface p-6 text-ink shadow-xl md:p-10"
     >
       <h3 className="font-serif text-2xl font-medium md:text-3xl">{copy.heading}</h3>
 
@@ -199,12 +199,12 @@ export default function EnquiryForm({ spaces }: { spaces: SpaceInfo[] }) {
       <button
         type="submit"
         disabled={pending}
-        className="min-h-12 w-full rounded-full bg-charcoal px-6 py-3 text-base font-semibold text-cream hover:bg-terracotta-dark disabled:opacity-60"
+        className="min-h-12 w-full rounded-full bg-charcoal px-6 py-3 text-base font-semibold text-cream hover:bg-terracotta-dark disabled:opacity-60 dark:bg-terracotta-dark dark:hover:bg-terracotta"
       >
         {pending ? "Sending…" : "Send enquiry"}
       </button>
       {state.status === "error" && Object.keys(clientErrors).length === 0 && (
-        <p role="alert" className="text-sm font-medium text-red-800">
+        <p role="alert" className="text-sm font-medium text-red-800 dark:text-red-300">
           Please fix the highlighted fields and try again.
         </p>
       )}

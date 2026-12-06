@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import EnquiryForm from "@/components/EnquiryForm";
+import ThemeToggle from "@/components/ThemeToggle";
 import { business, hours } from "@/lib/content";
 import { getPageContent } from "@/lib/getContent";
 import { faqJsonLd, restaurantJsonLd, toJson } from "@/lib/jsonld";
@@ -107,7 +108,7 @@ export default async function PrivateDiningPage() {
 
         <nav aria-label="Main" className="mx-auto flex w-full max-w-6xl items-center justify-between px-5 py-5">
           <Wordmark light />
-          <div className="flex items-center gap-6 text-sm font-medium">
+          <div className="flex items-center gap-3 text-sm font-medium md:gap-6">
             <a href="#spaces" className="hidden hover:underline md:inline">Spaces</a>
             <a href="#menus" className="hidden hover:underline md:inline">Set menus</a>
             <a href="#faq" className="hidden hover:underline md:inline">FAQ</a>
@@ -118,6 +119,7 @@ export default async function PrivateDiningPage() {
               <span className="sr-only">Call </span>
               {business.phoneDisplay}
             </a>
+            <ThemeToggle />
           </div>
         </nav>
 
@@ -158,18 +160,18 @@ export default async function PrivateDiningPage() {
         {/* ---------- Intro ---------- */}
         <section aria-label="About Casa Lucia" className="mx-auto max-w-3xl px-5 py-20 text-center md:py-28">
           <Ornament className="text-terracotta" />
-          <p className="eyebrow mt-6 text-terracotta-dark">{intro.kicker}</p>
+          <p className="eyebrow mt-6 text-accent">{intro.kicker}</p>
           <p className="mt-6 font-serif text-2xl leading-snug md:text-[2rem]">{intro.text}</p>
         </section>
 
         {/* ---------- Spaces ---------- */}
         <section id="spaces" aria-labelledby="spaces-title" className="mx-auto max-w-6xl px-5 pb-20 md:pb-28">
           <div className="max-w-2xl">
-            <p className="eyebrow text-terracotta-dark">The spaces</p>
+            <p className="eyebrow text-accent">The spaces</p>
             <h2 id="spaces-title" className="mt-3 font-serif text-4xl font-medium md:text-5xl">
               Three rooms, <em className="font-normal">one kitchen.</em>
             </h2>
-            <p className="mt-4 text-lg leading-relaxed text-charcoal/85">
+            <p className="mt-4 text-lg leading-relaxed text-ink/85">
               Pick the room that fits your guest list. Every space is served by the same kitchen and cellar.
             </p>
           </div>
@@ -204,23 +206,23 @@ export default async function PrivateDiningPage() {
                     0{i + 1}
                   </p>
                   <h3 className="mt-2 font-serif text-3xl font-medium md:text-4xl">{s.name}</h3>
-                  <p className="mt-1 font-serif text-lg italic text-olive">{s.tagline}</p>
-                  <p className="mt-5 leading-relaxed text-charcoal/90">{s.description}</p>
+                  <p className="mt-1 font-serif text-lg italic text-accent-2">{s.tagline}</p>
+                  <p className="mt-5 leading-relaxed text-ink/90">{s.description}</p>
 
-                  <dl className="mt-6 grid grid-cols-2 border-y border-charcoal/15">
+                  <dl className="mt-6 grid grid-cols-2 border-y border-ink/15">
                     <div className="py-4 pr-4">
-                      <dt className="eyebrow text-charcoal/70">Seated</dt>
+                      <dt className="eyebrow text-ink/70">Seated</dt>
                       <dd className="mt-1 font-serif text-4xl">{s.seated}</dd>
                     </div>
-                    <div className="border-l border-charcoal/15 py-4 pl-6">
-                      <dt className="eyebrow text-charcoal/70">Standing</dt>
+                    <div className="border-l border-ink/15 py-4 pl-6">
+                      <dt className="eyebrow text-ink/70">Standing</dt>
                       <dd className="mt-1 font-serif text-4xl">{s.standing}</dd>
                     </div>
                   </dl>
-                  <p className="mt-4 text-sm font-medium text-charcoal/80">{s.notes}</p>
+                  <p className="mt-4 text-sm font-medium text-ink/80">{s.notes}</p>
                   <a
                     href="#enquire"
-                    className="mt-6 inline-flex items-center gap-2 font-semibold text-terracotta-dark underline decoration-terracotta/40 underline-offset-8 hover:decoration-terracotta"
+                    className="mt-6 inline-flex items-center gap-2 font-semibold text-accent underline decoration-terracotta/40 underline-offset-8 hover:decoration-terracotta"
                   >
                     Enquire about {s.name}
                     <span aria-hidden="true">→</span>
@@ -320,7 +322,7 @@ export default async function PrivateDiningPage() {
         </section>
 
         {/* ---------- Good to know: icon tiles ---------- */}
-        <section aria-labelledby="gtk-title" className="border-b border-charcoal/10 bg-cream-dark">
+        <section aria-labelledby="gtk-title" className="border-b border-ink/10 bg-surface-2">
           <div className="mx-auto max-w-6xl px-5 py-14 md:py-16">
             <h2 id="gtk-title" className="sr-only">Good to know</h2>
             <ul className="grid grid-cols-2 gap-x-6 gap-y-10 md:grid-cols-4">
@@ -331,7 +333,7 @@ export default async function PrivateDiningPage() {
                   </span>
                   <span>
                     <span className="block font-serif text-xl">{g.title}</span>
-                    <span className="mt-1 block text-sm leading-snug text-charcoal/80">{g.text}</span>
+                    <span className="mt-1 block text-sm leading-snug text-ink/80">{g.text}</span>
                   </span>
                 </li>
               ))}
@@ -344,11 +346,11 @@ export default async function PrivateDiningPage() {
           <div className="grid gap-10 md:grid-cols-12">
             <div className="md:col-span-4">
               <div className="md:sticky md:top-10">
-                <p className="eyebrow text-terracotta-dark">Questions</p>
+                <p className="eyebrow text-accent">Questions</p>
                 <h2 id="faq-title" className="mt-3 font-serif text-4xl font-medium md:text-5xl">
                   Before you <em className="font-normal">book.</em>
                 </h2>
-                <p className="mt-4 leading-relaxed text-charcoal/85">
+                <p className="mt-4 leading-relaxed text-ink/85">
                   Something else on your mind? Call us on{" "}
                   <a className="font-semibold underline underline-offset-4" href={`tel:${business.phoneHref}`}>
                     {business.phoneDisplay}
@@ -359,20 +361,20 @@ export default async function PrivateDiningPage() {
             </div>
             <div className="md:col-span-8">
               {faqs.map((f, i) => (
-                <details key={f.question} className="group border-t border-charcoal/15 py-6 last:border-b">
+                <details key={f.question} className="group border-t border-ink/15 py-6 last:border-b">
                   <summary className="flex min-h-11 cursor-pointer list-none items-baseline gap-5 [&::-webkit-details-marker]:hidden">
-                    <span aria-hidden="true" className="w-8 shrink-0 font-serif text-sm text-terracotta-dark">
+                    <span aria-hidden="true" className="w-8 shrink-0 font-serif text-sm text-accent">
                       {String(i + 1).padStart(2, "0")}
                     </span>
                     <span className="flex-1 font-serif text-xl md:text-2xl">{f.question}</span>
                     <span
                       aria-hidden="true"
-                      className="grid size-8 shrink-0 place-items-center self-center rounded-full border border-charcoal/30 text-lg transition-all group-open:rotate-45 group-open:border-terracotta group-open:bg-terracotta-dark group-open:text-cream"
+                      className="grid size-8 shrink-0 place-items-center self-center rounded-full border border-ink/30 text-lg transition-all group-open:rotate-45 group-open:border-terracotta group-open:bg-terracotta-dark group-open:text-cream"
                     >
                       +
                     </span>
                   </summary>
-                  <p className="mt-3 max-w-prose pl-[3.25rem] pr-12 leading-relaxed text-charcoal/90">{f.answer}</p>
+                  <p className="mt-3 max-w-prose pl-[3.25rem] pr-12 leading-relaxed text-ink/90">{f.answer}</p>
                 </details>
               ))}
             </div>
@@ -431,7 +433,7 @@ export default async function PrivateDiningPage() {
       </main>
 
       {/* ---------- Footer ---------- */}
-      <footer className="relative overflow-hidden bg-charcoal text-cream">
+      <footer className="relative overflow-hidden border-t border-cream/10 bg-charcoal text-cream">
         <div className="mx-auto grid max-w-6xl gap-10 px-5 pb-10 pt-16 md:grid-cols-12">
           <div className="md:col-span-5">
             <Wordmark light />
@@ -488,7 +490,7 @@ export default async function PrivateDiningPage() {
       </footer>
 
       {/* Sticky mobile enquiry button, always in thumb reach */}
-      <div className="fixed inset-x-0 bottom-0 z-50 border-t border-charcoal/10 bg-cream/95 p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur md:hidden">
+      <div className="fixed inset-x-0 bottom-0 z-50 border-t border-ink/10 bg-surface/95 p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur md:hidden">
         <a href="#enquire" className={`${btnPrimary} w-full`}>
           {hero.cta}
         </a>
