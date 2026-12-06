@@ -74,7 +74,7 @@ Other optional env vars: `NEXT_PUBLIC_SITE_URL` (canonical origin; defaults to t
 | Requirement | Where |
 |---|---|
 | Content in server HTML | Static prerender; page is a Server Component, only the form is a client component |
-| Metadata, canonical, Open Graph | `app/private-dining/page.tsx` (Metadata API) + `opengraph-image.jpg` (1200×630, 38 KB) |
+| Metadata, canonical, Open Graph | `app/private-dining/page.tsx` (Metadata API) + `opengraph-image.jpg` (1200×630, 38 KB). The dashboard has its own share image, `app/admin/opengraph-image.jpg` (37.5 KB) |
 | JSON-LD (Restaurant, FAQPage) | `lib/jsonld.ts`; Offer entries for the three set menus (real per-guest AUD prices) |
 | sitemap.xml, robots.txt | `app/sitemap.ts`, `app/robots.ts` |
 | Enquiry form | `components/EnquiryForm.tsx`, Server Action in `app/private-dining/actions.ts`, shared rules in `lib/validation.ts` |
