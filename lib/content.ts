@@ -1,0 +1,200 @@
+/**
+ * Single source of truth for page copy and business facts.
+ * The SEO team can edit this file without touching any component.
+ */
+
+export const business = {
+  name: "Casa Lucia Ristorante",
+  streetAddress: "18 Alfred Lane",
+  locality: "Neutral Bay",
+  region: "NSW",
+  postalCode: "2089",
+  country: "AU",
+  phoneDisplay: "(02) 5550 1840",
+  phoneHref: "+61255501840",
+  phoneSchema: "+61 2 5550 1840",
+  email: "events@casalucia.example",
+  website: "https://casalucia.example",
+  cuisine: ["Northern Italian"],
+  priceRange: "$$$",
+  opened: 2014,
+  founder: "Lucia Ferraro",
+};
+
+/** Opening hours, used for both the visible list and Restaurant JSON-LD. */
+export const hours: {
+  days: string[]; // schema.org day names
+  label: string;
+  slots: { opens: string; closes: string }[];
+  display: string;
+}[] = [
+  {
+    days: ["Tuesday", "Wednesday", "Thursday"],
+    label: "Tue–Thu",
+    slots: [{ opens: "17:30", closes: "22:00" }],
+    display: "5:30pm–10pm",
+  },
+  {
+    days: ["Friday", "Saturday"],
+    label: "Fri–Sat",
+    slots: [
+      { opens: "12:00", closes: "15:00" },
+      { opens: "17:30", closes: "23:00" },
+    ],
+    display: "12pm–3pm and 5:30pm–11pm",
+  },
+  {
+    days: ["Sunday"],
+    label: "Sun",
+    slots: [{ opens: "12:00", closes: "21:00" }],
+    display: "12pm–9pm",
+  },
+];
+
+export const hero = {
+  eyebrow: "Private dining · Neutral Bay, Sydney",
+  title: "Private dining in North Sydney, around one long table.",
+  lead: "Handmade pasta, wood-fired mains and a wine cellar all to yourselves. Book La Cantina for 24 seated, or take the Terrazza for up to 40.",
+  cta: "Enquire about your event",
+  secondaryCta: "See the spaces",
+  highlights: ["Seats 24–90 guests", "From A$85 per guest", "Reply within 1 business day"],
+};
+
+export type Space = {
+  id: "cantina" | "terrazza" | "whole";
+  name: string;
+  tagline: string;
+  seated: number;
+  standing: number;
+  notes: string;
+  description: string;
+  image: string;
+  imageAlt: string;
+};
+
+export const spaces: Space[] = [
+  {
+    id: "cantina",
+    name: "La Cantina",
+    tagline: "The wine-cellar room",
+    seated: 24,
+    standing: 35,
+    notes: "Private room, own sound system and screen",
+    description:
+      "Our wine cellar, closed off just for you. Good for birthdays, board dinners and long lunches. It has its own sound system and a screen for speeches or slideshows.",
+    image: "/images/la-cantina.svg",
+    imageAlt: "Illustration of a candle-lit wine-cellar dining room",
+  },
+  {
+    id: "terrazza",
+    name: "Terrazza",
+    tagline: "The covered terrace",
+    seated: 40,
+    standing: 60,
+    notes: "Semi-private, heaters in winter",
+    description:
+      "Our covered terrace. Semi-private, step-free, and warm in winter thanks to the heaters. A good fit for bigger tables and cocktail-style evenings.",
+    image: "/images/terrazza.svg",
+    imageAlt: "Illustration of a covered terrace with string lights",
+  },
+  {
+    id: "whole",
+    name: "Whole restaurant",
+    tagline: "Exclusive hire",
+    seated: 90,
+    standing: 120,
+    notes: "Exclusive hire, Sundays and Mondays only",
+    description:
+      "Every room, every table, only your guests. Available on Sundays and Mondays. Ideal for weddings, milestone parties and company events.",
+    image: "/images/whole-restaurant.svg",
+    imageAlt: "Illustration of a full dining room set for a large party",
+  },
+];
+
+export type SetMenu = {
+  name: string;
+  price: number; // AUD per guest
+  includes: string;
+  note?: string;
+};
+
+export const setMenus: SetMenu[] = [
+  { name: "Pranzo", price: 85, includes: "3 courses, shared antipasti", note: "Lunch" },
+  { name: "Classico", price: 110, includes: "4 courses, shared antipasti" },
+  {
+    name: "Degustazione",
+    price: 145,
+    includes: "6 courses",
+    note: "Matched wines option, +A$75 per guest",
+  },
+];
+
+export const pricing = {
+  minSpendWeekend: 2500,
+  minSpendOther: 1500,
+  depositPercent: 20,
+  summary:
+    "Minimum spend for La Cantina is A$2,500 on Friday and Saturday nights and A$1,500 at other times. A 20% deposit confirms your booking.",
+};
+
+export const faqs: { question: string; answer: string }[] = [
+  {
+    question: "What is the minimum spend for La Cantina?",
+    answer:
+      "A$2,500 on Friday and Saturday nights, and A$1,500 at other times.",
+  },
+  {
+    question: "How do I confirm a booking?",
+    answer:
+      "A 20% deposit confirms your booking. Send an enquiry and the events team will take you through the next steps.",
+  },
+  {
+    question: "Can you cater for dietary needs?",
+    answer:
+      "Yes. Every set menu has vegetarian, vegan and gluten-free versions. Please give us 5 days' notice.",
+  },
+  {
+    question: "Are kids welcome?",
+    answer: "Yes, kids are welcome. The children's menu is A$35.",
+  },
+  {
+    question: "Can we bring our own celebration cake?",
+    answer: "Yes. Bring your own cake and we charge cakeage of A$5 per guest.",
+  },
+  {
+    question: "Where do guests park?",
+    answer:
+      "There is paid parking at the Grosvenor Lane car park, a 3-minute walk from the restaurant.",
+  },
+  {
+    question: "Is the venue wheelchair accessible?",
+    answer:
+      "Entry is step-free and there is an accessible bathroom. The Terrazza is step-free. La Cantina is down 6 steps.",
+  },
+  {
+    question: "How quickly will you reply to my enquiry?",
+    answer: "The events team replies within 1 business day.",
+  },
+];
+
+export const form = {
+  heading: "Tell us about your event",
+  intro:
+    "Share a few details and the events team will reply within 1 business day. No payment is taken at this stage.",
+  occasions: [
+    "Birthday",
+    "Wedding or engagement",
+    "Corporate event",
+    "Family gathering",
+    "Anniversary",
+    "Other",
+  ],
+};
+
+export const meta = {
+  path: "/private-dining",
+  title: "Private Dining in North Sydney | Casa Lucia, Neutral Bay",
+  description:
+    "Private dining rooms in North Sydney for 24–90 guests. La Cantina wine cellar, covered Terrazza or the whole restaurant. Set menus from A$85. Enquire online.",
+  ogImage: "/images/og.png",
+};
