@@ -9,6 +9,8 @@ const fraunces = Fraunces({
   subsets: ["latin"],
   variable: "--font-fraunces",
   display: "swap",
+  style: ["normal", "italic"],
+  axes: ["opsz", "SOFT"],
 });
 
 export const metadata: Metadata = {
@@ -25,7 +27,8 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en-AU" className={`${inter.variable} ${fraunces.variable}`}>
-      <body className="min-h-dvh antialiased">
+      {/* suppressHydrationWarning: browser extensions (e.g. ColorZilla's cz-shortcut-listen) add attributes to <body>. */}
+      <body className="min-h-dvh antialiased" suppressHydrationWarning>
         {children}
         {/* lazyOnload: GTM loads after the page is idle, so it never competes with LCP. */}
         <Script id="gtm" strategy="lazyOnload">{`
