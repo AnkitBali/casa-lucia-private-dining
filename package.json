@@ -6,7 +6,8 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "sanity:seed": "tsx scripts/seed-sanity.ts && sanity dataset import scripts/seed.ndjson production --replace"
   },
   "dependencies": {
     "@sanity/image-url": "^2.2.0",
@@ -26,6 +27,7 @@
     "eslint": "^10",
     "eslint-config-next": "16.5.0",
     "tailwindcss": "4.3.3",
+    "tsx": "^4.23.15",
     "typescript": "^5"
   }
 }
