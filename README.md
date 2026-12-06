@@ -91,18 +91,92 @@ Form rules beyond the brief: guests cannot exceed the chosen space's standing ca
 
 ## Design (Part 2)
 
-Designed with Claude, iterating directly in the browser at 375px and 1440px. Screenshots of the result:
-
-| | Desktop | Mobile |
-|---|---|---|
-| Light | [Hero](design/desktop-hero.jpg) · [Full page](design/desktop-full.jpg) · [Scrolled header](design/desktop-scrolled.jpg) | [Hero](design/mobile-hero.jpg) · [Full page](design/mobile-full.jpg) · [Scrolled](design/mobile-scrolled.jpg) |
-| Dark | [Hero](design/desktop-dark-hero.jpg) · [Full page](design/desktop-dark-full.jpg) · [Scrolled header](design/desktop-dark-scrolled.jpg) | [Hero](design/mobile-dark-hero.jpg) · [Full page](design/mobile-dark-full.jpg) · [Scrolled](design/mobile-dark-scrolled.jpg) |
-
-![Desktop hero](design/desktop-hero.jpg)
+Designed with Claude, iterating directly in the browser at 375px and 1440px. Every screenshot below is from the live site.
 
 The top of the page is a full-bleed photo of one long, candlelit table with the headline "Private dining in North Sydney", because that is the exact search we want to win and the photo answers "what will my night look like?" in one glance. The enquiry button sits in the first screen next to three facts people check before they enquire: capacity (24–90 guests), starting price (A$85 per guest) and reply time (1 business day). Below that, the page follows the order people decide in: which room fits my group, what will we eat and what will it cost, what about kids, dietary needs and parking. Every room has its own "Enquire" link, the sticky header (desktop) and bottom bar (phones) keep the form one tap away, and the form panel lists the three booking steps so nobody has to guess what happens after they press send.
 
 Brand: terracotta, olive, cream and charcoal only. Fraunces (serif, with italics for warmth) for headings and Inter for body text, both through `next/font`. For text and buttons I use a darker terracotta (`#8F3F1D`) because the brand terracotta on cream is just under the 4.5:1 WCAG AA contrast ratio. The brand terracotta stays on rules, numerals and ornaments. Below the kitchen band, the page uses an arch motif for photos (a nod to trattoria doorways), a printed-menu card with dotted price leaders, icon tiles for the practical questions, and an oversized wordmark to sign off the footer.
+
+### Share images and favicon
+
+Both share images are 1200×630 JPEGs under 40 KB.
+
+| Private dining page (and `/`) | Dashboard (`/admin`) |
+|---|---|
+| <img src="app/private-dining/opengraph-image.jpg" width="420" alt="Share image for the private dining page"><br>[`opengraph-image.jpg`](app/private-dining/opengraph-image.jpg), 38 KB | <img src="app/admin/opengraph-image.jpg" width="420" alt="Share image for the dashboard"><br>[`opengraph-image.jpg`](app/admin/opengraph-image.jpg), 37.5 KB |
+
+**Favicon:** <img src="app/icon.png" width="48" alt="Casa Lucia CL monogram favicon"> A "CL" monogram in the brand serif on terracotta: [`favicon.ico`](app/favicon.ico) (16, 32 and 48px), [`icon.png`](app/icon.png) and [`apple-icon.png`](app/apple-icon.png) for phone home screens.
+
+### The page, section by section (light theme)
+
+| Section | Desktop (1440px) | Mobile (390px) |
+|---|---|---|
+| **Hero (first screen)** | <img src="design/page/desktop-light-01-hero.jpg" width="520" alt="Hero (first screen), desktop, light"> | <img src="design/page/mobile-light-01-hero.jpg" width="200" alt="Hero (first screen), mobile, light"> |
+| **Welcome** | <img src="design/page/desktop-light-02-intro.jpg" width="520" alt="Welcome, desktop, light"> | <img src="design/page/mobile-light-02-intro.jpg" width="200" alt="Welcome, mobile, light"> |
+| **Spaces** | <img src="design/page/desktop-light-03-spaces.jpg" width="520" alt="Spaces, desktop, light"> | <img src="design/page/mobile-light-03-spaces.jpg" width="200" alt="Spaces, mobile, light"> |
+| **Kitchen band** | <img src="design/page/desktop-light-04-kitchen.jpg" width="520" alt="Kitchen band, desktop, light"> | <img src="design/page/mobile-light-04-kitchen.jpg" width="200" alt="Kitchen band, mobile, light"> |
+| **Set menus** | <img src="design/page/desktop-light-05-menus.jpg" width="520" alt="Set menus, desktop, light"> | <img src="design/page/mobile-light-05-menus.jpg" width="200" alt="Set menus, mobile, light"> |
+| **Good to know** | <img src="design/page/desktop-light-06-good-to-know.jpg" width="520" alt="Good to know, desktop, light"> | <img src="design/page/mobile-light-06-good-to-know.jpg" width="200" alt="Good to know, mobile, light"> |
+| **FAQ** | <img src="design/page/desktop-light-07-faq.jpg" width="520" alt="FAQ, desktop, light"> | <img src="design/page/mobile-light-07-faq.jpg" width="200" alt="FAQ, mobile, light"> |
+| **Enquiry form** | <img src="design/page/desktop-light-08-enquiry.jpg" width="520" alt="Enquiry form, desktop, light"> | <img src="design/page/mobile-light-08-enquiry.jpg" width="200" alt="Enquiry form, mobile, light"> |
+| **Footer** | <img src="design/page/desktop-light-09-footer.jpg" width="520" alt="Footer, desktop, light"> | <img src="design/page/mobile-light-09-footer.jpg" width="200" alt="Footer, mobile, light"> |
+
+### States
+
+| | Desktop | Mobile |
+|---|---|---|
+| **Sticky header after scrolling** | <img src="design/page/desktop-light-00-scrolled.jpg" width="520" alt="Sticky header on scroll, desktop"> | <img src="design/page/mobile-light-00-scrolled.jpg" width="200" alt="Sticky header on scroll, mobile"> |
+| **Form validation** | <img src="design/page/desktop-light-10-form-errors.jpg" width="420" alt="Form validation errors, desktop"> | <img src="design/page/mobile-light-10-form-errors.jpg" width="200" alt="Form validation errors, mobile"> |
+
+### The page, section by section (dark theme)
+
+<details>
+<summary>Show all dark-theme sections</summary>
+
+| Section | Desktop (1440px) | Mobile (390px) |
+|---|---|---|
+| **Hero (first screen)** | <img src="design/page/desktop-dark-01-hero.jpg" width="520" alt="Hero (first screen), desktop, dark"> | <img src="design/page/mobile-dark-01-hero.jpg" width="200" alt="Hero (first screen), mobile, dark"> |
+| **Welcome** | <img src="design/page/desktop-dark-02-intro.jpg" width="520" alt="Welcome, desktop, dark"> | <img src="design/page/mobile-dark-02-intro.jpg" width="200" alt="Welcome, mobile, dark"> |
+| **Spaces** | <img src="design/page/desktop-dark-03-spaces.jpg" width="520" alt="Spaces, desktop, dark"> | <img src="design/page/mobile-dark-03-spaces.jpg" width="200" alt="Spaces, mobile, dark"> |
+| **Kitchen band** | <img src="design/page/desktop-dark-04-kitchen.jpg" width="520" alt="Kitchen band, desktop, dark"> | <img src="design/page/mobile-dark-04-kitchen.jpg" width="200" alt="Kitchen band, mobile, dark"> |
+| **Set menus** | <img src="design/page/desktop-dark-05-menus.jpg" width="520" alt="Set menus, desktop, dark"> | <img src="design/page/mobile-dark-05-menus.jpg" width="200" alt="Set menus, mobile, dark"> |
+| **Good to know** | <img src="design/page/desktop-dark-06-good-to-know.jpg" width="520" alt="Good to know, desktop, dark"> | <img src="design/page/mobile-dark-06-good-to-know.jpg" width="200" alt="Good to know, mobile, dark"> |
+| **FAQ** | <img src="design/page/desktop-dark-07-faq.jpg" width="520" alt="FAQ, desktop, dark"> | <img src="design/page/mobile-dark-07-faq.jpg" width="200" alt="FAQ, mobile, dark"> |
+| **Enquiry form** | <img src="design/page/desktop-dark-08-enquiry.jpg" width="520" alt="Enquiry form, desktop, dark"> | <img src="design/page/mobile-dark-08-enquiry.jpg" width="200" alt="Enquiry form, mobile, dark"> |
+| **Footer** | <img src="design/page/desktop-dark-09-footer.jpg" width="520" alt="Footer, desktop, dark"> | <img src="design/page/mobile-dark-09-footer.jpg" width="200" alt="Footer, mobile, dark"> |
+| **Sticky header after scrolling** | <img src="design/page/desktop-dark-00-scrolled.jpg" width="520" alt="Sticky header on scroll, desktop, dark"> | <img src="design/page/mobile-dark-00-scrolled.jpg" width="200" alt="Sticky header on scroll, mobile, dark"> |
+
+</details>
+
+### Dashboard
+
+The custom dashboard at `/admin` uses the same palette and type as the page. The four enquiries marked "(sample)" were added for these screenshots and then deleted.
+
+| Screen | Desktop | Mobile |
+|---|---|---|
+| **Sign in** | <img src="design/dashboard/desktop-light-01-login.jpg" width="520" alt="Dashboard Sign in, desktop"> | <img src="design/dashboard/mobile-light-01-login.jpg" width="200" alt="Dashboard Sign in, mobile"> |
+| **Overview** | <img src="design/dashboard/desktop-light-02-overview.jpg" width="520" alt="Dashboard Overview, desktop"> | <img src="design/dashboard/mobile-light-02-overview.jpg" width="200" alt="Dashboard Overview, mobile"> |
+| **Enquiries inbox** | <img src="design/dashboard/desktop-light-03-enquiries.jpg" width="520" alt="Dashboard Enquiries inbox, desktop"> | <img src="design/dashboard/mobile-light-03-enquiries.jpg" width="200" alt="Dashboard Enquiries inbox, mobile"> |
+| **One enquiry** | <img src="design/dashboard/desktop-light-04-enquiry.jpg" width="520" alt="Dashboard One enquiry, desktop"> | <img src="design/dashboard/mobile-light-04-enquiry.jpg" width="200" alt="Dashboard One enquiry, mobile"> |
+| **Editing: top of page** | <img src="design/dashboard/desktop-light-05-top-of-page.jpg" width="520" alt="Dashboard Editing: top of page, desktop"> | <img src="design/dashboard/mobile-light-05-top-of-page.jpg" width="200" alt="Dashboard Editing: top of page, mobile"> |
+| **Editing: spaces** | <img src="design/dashboard/desktop-light-06-spaces.jpg" width="520" alt="Dashboard Editing: spaces, desktop"> | <img src="design/dashboard/mobile-light-06-spaces.jpg" width="200" alt="Dashboard Editing: spaces, mobile"> |
+| **Editing: set menus** | <img src="design/dashboard/desktop-light-07-set-menus.jpg" width="520" alt="Dashboard Editing: set menus, desktop"> | <img src="design/dashboard/mobile-light-07-set-menus.jpg" width="200" alt="Dashboard Editing: set menus, mobile"> |
+| **Editing: FAQs** | <img src="design/dashboard/desktop-light-08-faqs.jpg" width="520" alt="Dashboard Editing: FAQs, desktop"> | <img src="design/dashboard/mobile-light-08-faqs.jpg" width="200" alt="Dashboard Editing: FAQs, mobile"> |
+| **Editing: Google & sharing** | <img src="design/dashboard/desktop-light-09-google.jpg" width="520" alt="Dashboard Editing: Google & sharing, desktop"> | <img src="design/dashboard/mobile-light-09-google.jpg" width="200" alt="Dashboard Editing: Google & sharing, mobile"> |
+| **Validation** | <img src="design/dashboard/desktop-light-10-validation.jpg" width="520" alt="Dashboard validation error, desktop"> | |
+
+<details>
+<summary>Show the dashboard in dark theme</summary>
+
+| Screen | Desktop, dark |
+|---|---|
+| **Sign in** | <img src="design/dashboard/desktop-dark-01-login.jpg" width="600" alt="Dashboard Sign in, dark"> |
+| **Overview** | <img src="design/dashboard/desktop-dark-02-overview.jpg" width="600" alt="Dashboard Overview, dark"> |
+| **Enquiries inbox** | <img src="design/dashboard/desktop-dark-03-enquiries.jpg" width="600" alt="Dashboard Enquiries inbox, dark"> |
+| **One enquiry** | <img src="design/dashboard/desktop-dark-04-enquiry.jpg" width="600" alt="Dashboard One enquiry, dark"> |
+| **Editing: top of page** | <img src="design/dashboard/desktop-dark-05-top-of-page.jpg" width="600" alt="Dashboard Editing: top of page, dark"> |
+
+</details>
 
 ### Light and dark theme
 
