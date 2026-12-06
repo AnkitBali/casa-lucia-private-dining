@@ -90,7 +90,7 @@ Brand: terracotta, olive, cream and charcoal only. Fraunces (serif, with italics
 
 ### Light and dark theme
 
-- **Follows the device by default.** A tiny script in `<head>` (Next's `beforeInteractive` strategy) sets `data-theme` before first paint, from the visitor's saved choice or else their device setting. There is no flash of the wrong theme.
+- **Follows the device by default.** A tiny inline script in `<head>` runs while the HTML is parsed and sets `data-theme` before first paint, from the visitor's saved choice or else their device setting. There is no flash of the wrong theme.
 - **Manual toggle.** The sun/moon button in the header flips the theme, and the choice is saved in `localStorage`. Flipping back to the device's own theme clears the override, so the page goes back to following the device, including live changes such as a phone switching to dark at sunset.
 - **No forced dark.** The page declares `color-scheme: light dark`, so browsers such as Chrome on Android know we ship our own dark theme and don't apply their automatic dark filter over the brand colours.
 - **Built on React Context.** `ThemeProvider` exposes `theme`, `preference` and `toggle` through Context, and reads the saved choice and the device setting with `useSyncExternalStore`, which also keeps several open tabs in sync.
@@ -102,19 +102,21 @@ Brand: terracotta, olive, cream and charcoal only. Fraunces (serif, with italics
 Static. The content never changes per visitor, so the page is prerendered at build time and served from the CDN: fastest possible TTFB, nothing to wait on, and every crawler gets full HTML. Only the form hydrates. The form's date `min` is set after mount so the build date is not baked into static HTML. Adding Sanity didn't change this: content is fetched at build time and refreshed by webhook (see above), not on every request.
 
 ### 2. PageSpeed scores
-Mobile, on the live Vercel URL ([full report](https://pagespeed.web.dev/analysis/https-casa-lucia-private-dining-vercel-app-private-dining/a24jngbe6iqradsx0yv9dv?form_factor=mobile)):
+Mobile, on the live Vercel URL ([full report](https://pagespeed.web.dev/analysis/https-casa-lucia-private-dining-vercel-app-private-dining/ilur4ak1nybi0btnssr3u6?form_factor=mobile)):
 
 | Performance | Accessibility | Best Practices | SEO |
 |---|---|---|---|
-| **98** | **100** | **100** | **100** |
+| **95** | **100** | **100** | **100** |
 
-FCP 1.0 s · LCP 1.0 s · TBT 50 ms · CLS 0
+FCP 1.0 s · LCP 2.5 s · TBT 90 ms · CLS 0 · Speed Index 3.9 s (Lighthouse 13.6, emulated Moto G Power on slow 4G). Lab scores move a few points between runs; the first version, before the redesign and dark theme, scored 98.
 
 ![PageSpeed Insights mobile scores](design/pagespeed-mobile.jpg)
 
 The two changes that helped speed most:
 1. **Static prerender with a Server Component page.** The HTML is built once and served from Vercel's CDN, and only the form ships JavaScript. Nothing waits on a server or a client fetch before the content paints.
 2. **Keeping the critical path clean.** The hero photo goes through `next/image` with `priority` and `fetchPriority="high"`, so it is preloaded in AVIF/WebP at the right width. Fonts are self-hosted by `next/font` (no request to Google Fonts), and GTM loads with `lazyOnload` after the page is idle, so it never competes with LCP.
+
+Adding the redesign and the theme briefly dropped Performance to 82, then 87. Two fixes brought it back. First, the Fraunces font: requesting the extra `opsz`/`SOFT` axes more than doubled the file, and the italic was preloaded too; now only the upright face is preloaded and the italic loads on demand. Second, the theme script: Next's `beforeInteractive` strategy in the App Router only queues the script until the runtime boots, which left about 2 s of "element render delay" before the hero painted. Making it a plain inline `<script>` fixed that.
 
 ### 3. How crawlers can read it
 - **Raw HTML:** fetched the live page with `curl` (no JavaScript) and checked that the headings, spaces, set menus, all 8 FAQs, the address and the phone number are in the response.
@@ -125,7 +127,7 @@ The two changes that helped speed most:
 ![Schema Markup Validator: 0 errors, 0 warnings](design/schema-validator.jpg)
 
 ### 4. AI tools
-Claude Code wrote the first pass of the scaffold, content file, schema and form. One correction: it first exported an `initialState` constant from the `"use server"` actions file, which broke at prerender because server-action files may only export async functions; I moved the constant into the client component. It also used `new Date()` during prerender for the date input `min`, which the build flagged; I moved that into an effect. In the redesign it labelled Classico as a "Dinner" menu, which the brief never says; I replaced it with a plain gloss of the name. It also left the form labels inheriting cream text on a white card, so they were invisible, which I caught in the browser. For the theme, it first exported the pre-paint script string from a `"use client"` module and imported it into the server layout; in a Server Component that import is a client reference, not the string, so I moved it to a plain module (`lib/theme.ts`).
+Claude Code wrote the first pass of the scaffold, content file, schema and form. One correction: it first exported an `initialState` constant from the `"use server"` actions file, which broke at prerender because server-action files may only export async functions; I moved the constant into the client component. It also used `new Date()` during prerender for the date input `min`, which the build flagged; I moved that into an effect. In the redesign it labelled Classico as a "Dinner" menu, which the brief never says; I replaced it with a plain gloss of the name. It also left the form labels inheriting cream text on a white card, so they were invisible, which I caught in the browser. For the theme, it first exported the pre-paint script string from a `"use client"` module and imported it into the server layout; in a Server Component that import is a client reference, not the string, so I moved it to a plain module (`lib/theme.ts`). It then put that script in `next/script` with `beforeInteractive`, assuming it runs before paint. PageSpeed showed a 2 s render delay, and the built HTML showed the script queued in `self.__next_s`, so I replaced it with a plain inline `<script>` in `<head>`.
 
 ### 5. If Casa Lucia already had a slow WordPress site
 1. **Hosting, caching and TTFB:** page caching, PHP version, a CDN in front, database/object cache.
