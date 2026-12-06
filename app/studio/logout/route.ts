@@ -5,5 +5,7 @@ import { STUDIO_COOKIE } from "@/lib/studioAuth";
 export function GET(request: NextRequest) {
   const res = NextResponse.redirect(new URL("/studio/login", request.url));
   res.cookies.set(STUDIO_COOKIE, "", { path: "/studio", maxAge: 0 });
+  // Also wipe the Studio's stored Sanity token from this browser.
+  res.headers.set("Clear-Site-Data", '"storage"');
   return res;
 }
