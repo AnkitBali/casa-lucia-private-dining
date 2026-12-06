@@ -493,13 +493,11 @@ export default async function PrivateDiningPage() {
             </ul>
           </div>
         </div>
-        {/* Oversized wordmark as a sign-off */}
-        <p
+        {/* Oversized wordmark as a sign-off (text comes from CSS ::before) */}
+        <div
           aria-hidden="true"
-          className="select-none whitespace-nowrap text-center font-serif text-[22vw] leading-[0.8] text-cream/[0.06] md:text-[15rem]"
-        >
-          Casa Lucia
-        </p>
+          className="footer-wordmark select-none whitespace-nowrap text-center font-serif text-[22vw] leading-[0.8] text-cream/[0.06] md:text-[15rem]"
+        />
         <p className="border-t border-cream/15 px-5 py-5 pb-28 text-center text-xs text-cream/70 md:pb-5">
           Casa Lucia is a fictional restaurant created for a practical test. Photos from Unsplash.
         </p>
