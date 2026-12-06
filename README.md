@@ -5,7 +5,7 @@ Page: `/private-dining` (the home page `/` redirects there).
 
 - **Live URL:** https://casa-lucia-private-dining.vercel.app/private-dining
 - **Repo:** https://github.com/AnkitBali/casa-lucia-private-dining
-- **Stack:** Next.js 16 (App Router), TypeScript, Tailwind CSS v4, `next/font`, `next/image`
+- **Stack:** Next.js 16 (App Router), TypeScript, Tailwind CSS v4, `next/font`, `next/image`, Sanity (headless CMS, optional)
 
 ```bash
 npm install
@@ -15,10 +15,45 @@ npm run build && npm start
 
 ## Where to edit copy
 
-All copy and business facts (spaces, set menus, FAQs, hours, contact details, page title and description) live in
-[`lib/content.ts`](lib/content.ts). The visible page, the FAQ schema and the Restaurant schema all read from it, so they cannot drift apart.
+The page copy lives in two places, in this order:
 
-Optional env vars: `NEXT_PUBLIC_SITE_URL` (canonical origin; defaults to the Vercel production URL) and `NEXT_PUBLIC_GTM_ID` (defaults to `GTM-XXXXXXX`).
+1. **Sanity Studio at [`/studio`](https://casa-lucia-private-dining.vercel.app/studio)** (when a Sanity project is connected). One "Private dining page" document holds the hero, intro, spaces, set menus, minimum spend, FAQs, the "Good to know" tiles, the photos and the page title/description. Fields are grouped into tabs (SEO, Hero, Spaces, Set menus, FAQs) so the SEO team can find things without reading code.
+2. **[`lib/content.ts`](lib/content.ts)** is the fallback and the seed. If Sanity isn't configured, is unreachable, or an editor leaves a field empty, the page uses this file, so the site can never break because of the CMS.
+
+Business facts that feed the Restaurant schema (address, phone, email, opening hours) stay in `lib/content.ts` on purpose: they rarely change, and a typo there would break structured data.
+
+The visible page, the FAQPage schema and the Restaurant schema's Offers all come from the same data, so they cannot drift apart.
+
+### How Sanity keeps the page fast
+
+The page is still **static**. [`lib/getContent.ts`](lib/getContent.ts) fetches from Sanity on the server at build time, with a cache tag. When an editor publishes, a Sanity webhook calls [`/api/revalidate`](app/api/revalidate/route.ts), which checks the signature and expires that tag, so the next request rebuilds the page with the new copy. Visitors never wait on Sanity, no Sanity JavaScript ships to `/private-dining` (the Studio's code only loads on `/studio`), and Sanity photos are served through `next/image` like the local ones.
+
+### Connecting a Sanity project
+
+```bash
+npx sanity login
+npx sanity projects create "Casa Lucia" --dataset production --dataset-visibility public
+```
+
+Put the project ID in `.env.local` and in Vercel's environment variables:
+
+| Variable | Value |
+|---|---|
+| `NEXT_PUBLIC_SANITY_PROJECT_ID` | the project ID |
+| `NEXT_PUBLIC_SANITY_DATASET` | `production` |
+| `SANITY_REVALIDATE_SECRET` | any long random string (also used in the webhook below) |
+
+Then:
+
+```bash
+npx sanity cors add http://localhost:3000 --credentials
+npx sanity cors add https://casa-lucia-private-dining.vercel.app --credentials
+npm run sanity:seed   # copies lib/content.ts and the photos into Sanity
+```
+
+Finally, in sanity.io/manage → API → Webhooks, add a webhook: URL `https://casa-lucia-private-dining.vercel.app/api/revalidate`, dataset `production`, trigger on create/update, filter `_type == "privateDiningPage"`, projection `{_type}`, and the same secret.
+
+Other optional env vars: `NEXT_PUBLIC_SITE_URL` (canonical origin; defaults to the Vercel production URL) and `NEXT_PUBLIC_GTM_ID` (defaults to `GTM-XXXXXXX`).
 
 ## What is built
 
@@ -31,6 +66,10 @@ Optional env vars: `NEXT_PUBLIC_SITE_URL` (canonical origin; defaults to the Ver
 | Enquiry form | `components/EnquiryForm.tsx`, Server Action in `app/private-dining/actions.ts`, shared rules in `lib/validation.ts` |
 | Lead tracking | `generate_lead` pushed to `window.dataLayer` with `space` and `guests` on success; GTM loads with `lazyOnload` |
 | Mobile first | Checked at 375px, no horizontal scroll; sticky "Enquire" bar on phones |
+| Content editing (bonus) | Sanity Studio at `/studio`, with `lib/content.ts` as fallback and seed; webhook revalidation |
+| Offer schema (bonus) | The three set menus as `Offer`s with per-guest AUD prices. No `Event`: the brief has no dated events |
+| Light and dark theme | `components/ThemeProvider.tsx` (React Context) and `components/ThemeToggle.tsx` |
+| Sticky header | `components/StickyHeader.tsx`: transparent over the hero, a solid bar once you scroll |
 
 Form rules beyond the brief: guests cannot exceed the chosen space's standing capacity, and whole-restaurant hire only accepts Sundays and Mondays. A hidden honeypot field catches simple bots. Enquiries are logged on the server with `console.log`.
 
@@ -38,20 +77,29 @@ Form rules beyond the brief: guests cannot exceed the chosen space's standing ca
 
 Designed with Claude, iterating directly in the browser at 375px and 1440px. Screenshots of the result:
 
-| Desktop | Mobile |
-|---|---|
-| [Hero](design/desktop-hero.jpg) · [Full page](design/desktop-full.jpg) | [Hero](design/mobile-hero.jpg) · [Full page](design/mobile-full.jpg) |
+| | Desktop | Mobile |
+|---|---|---|
+| Light | [Hero](design/desktop-hero.jpg) · [Full page](design/desktop-full.jpg) · [Scrolled header](design/desktop-scrolled.jpg) | [Hero](design/mobile-hero.jpg) · [Full page](design/mobile-full.jpg) · [Scrolled](design/mobile-scrolled.jpg) |
+| Dark | [Hero](design/desktop-dark-hero.jpg) · [Full page](design/desktop-dark-full.jpg) · [Scrolled header](design/desktop-dark-scrolled.jpg) | [Hero](design/mobile-dark-hero.jpg) · [Full page](design/mobile-dark-full.jpg) · [Scrolled](design/mobile-dark-scrolled.jpg) |
 
 ![Desktop hero](design/desktop-hero.jpg)
 
-The top of the page is a full-bleed photo of one long, candlelit table with the headline "Private dining in North Sydney", because that is the exact search we want to win and the photo answers "what will my night look like?" in one glance. The enquiry button sits in the first screen next to three facts people check before they enquire: capacity (24–90 guests), starting price (A$85 per guest) and reply time (1 business day). Below that, the page follows the order people decide in: which room fits my group, what will we eat and what will it cost, what about kids, dietary needs and parking. Every room has its own "Enquire" link, a sticky button on phones keeps the form one tap away, and the form panel lists the three booking steps so nobody has to guess what happens after they press send.
+The top of the page is a full-bleed photo of one long, candlelit table with the headline "Private dining in North Sydney", because that is the exact search we want to win and the photo answers "what will my night look like?" in one glance. The enquiry button sits in the first screen next to three facts people check before they enquire: capacity (24–90 guests), starting price (A$85 per guest) and reply time (1 business day). Below that, the page follows the order people decide in: which room fits my group, what will we eat and what will it cost, what about kids, dietary needs and parking. Every room has its own "Enquire" link, the sticky header (desktop) and bottom bar (phones) keep the form one tap away, and the form panel lists the three booking steps so nobody has to guess what happens after they press send.
 
-Brand: terracotta, olive, cream and charcoal only. Fraunces (serif, with italics for warmth) for headings and Inter for body text, both through `next/font`. For text and buttons I use a darker terracotta (`#8F3F1D`) because the brand terracotta on cream is just under the 4.5:1 WCAG AA contrast ratio. The brand terracotta stays on rules, numerals and ornaments.
+Brand: terracotta, olive, cream and charcoal only. Fraunces (serif, with italics for warmth) for headings and Inter for body text, both through `next/font`. For text and buttons I use a darker terracotta (`#8F3F1D`) because the brand terracotta on cream is just under the 4.5:1 WCAG AA contrast ratio. The brand terracotta stays on rules, numerals and ornaments. Below the kitchen band, the page uses an arch motif for photos (a nod to trattoria doorways), a printed-menu card with dotted price leaders, icon tiles for the practical questions, and an oversized wordmark to sign off the footer.
+
+### Light and dark theme
+
+- **Follows the device by default.** A tiny script in `<head>` (Next's `beforeInteractive` strategy) sets `data-theme` before first paint, from the visitor's saved choice or else their device setting. There is no flash of the wrong theme.
+- **Manual toggle.** The sun/moon button in the header flips the theme, and the choice is saved in `localStorage`. Flipping back to the device's own theme clears the override, so the page goes back to following the device, including live changes such as a phone switching to dark at sunset.
+- **No forced dark.** The page declares `color-scheme: light dark`, so browsers such as Chrome on Android know we ship our own dark theme and don't apply their automatic dark filter over the brand colours.
+- **Built on React Context.** `ThemeProvider` exposes `theme`, `preference` and `toggle` through Context, and reads the saved choice and the device setting with `useSyncExternalStore`, which also keeps several open tabs in sync.
+- **Colours.** The brand colours never change. Semantic tokens (`surface`, `ink`, `accent`) switch per theme, and dark mode uses lighter terracotta and olive for small text so it keeps AA contrast. The hero, kitchen band, menu card and footer look the same in both themes, because they are photo-based or already dark.
 
 ## Write-up
 
 ### 1. Static or server rendering?
-Static. The content never changes per visitor, so the page is prerendered at build time and served from the CDN: fastest possible TTFB, nothing to wait on, and every crawler gets full HTML. Only the form hydrates. The form's date `min` is set after mount so the build date is not baked into static HTML.
+Static. The content never changes per visitor, so the page is prerendered at build time and served from the CDN: fastest possible TTFB, nothing to wait on, and every crawler gets full HTML. Only the form hydrates. The form's date `min` is set after mount so the build date is not baked into static HTML. Adding Sanity didn't change this: content is fetched at build time and refreshed by webhook (see above), not on every request.
 
 ### 2. PageSpeed scores
 Mobile, on the live Vercel URL ([full report](https://pagespeed.web.dev/analysis/https-casa-lucia-private-dining-vercel-app-private-dining/a24jngbe6iqradsx0yv9dv?form_factor=mobile)):
@@ -77,7 +125,7 @@ The two changes that helped speed most:
 ![Schema Markup Validator: 0 errors, 0 warnings](design/schema-validator.jpg)
 
 ### 4. AI tools
-Claude Code wrote the first pass of the scaffold, content file, schema and form. One correction: it first exported an `initialState` constant from the `"use server"` actions file, which broke at prerender because server-action files may only export async functions; I moved the constant into the client component. It also used `new Date()` during prerender for the date input `min`, which the build flagged; I moved that into an effect. In the redesign it labelled Classico as a "Dinner" menu, which the brief never says; I replaced it with a plain gloss of the name. It also left the form labels inheriting cream text on a white card, so they were invisible, which I caught in the browser.
+Claude Code wrote the first pass of the scaffold, content file, schema and form. One correction: it first exported an `initialState` constant from the `"use server"` actions file, which broke at prerender because server-action files may only export async functions; I moved the constant into the client component. It also used `new Date()` during prerender for the date input `min`, which the build flagged; I moved that into an effect. In the redesign it labelled Classico as a "Dinner" menu, which the brief never says; I replaced it with a plain gloss of the name. It also left the form labels inheriting cream text on a white card, so they were invisible, which I caught in the browser. For the theme, it first exported the pre-paint script string from a `"use client"` module and imported it into the server layout; in a Server Component that import is a client reference, not the string, so I moved it to a plain module (`lib/theme.ts`).
 
 ### 5. If Casa Lucia already had a slow WordPress site
 1. **Hosting, caching and TTFB:** page caching, PHP version, a CDN in front, database/object cache.
@@ -95,9 +143,13 @@ All photos are from [Unsplash](https://unsplash.com), free to use under the Unsp
 | Terrazza | [Outdoor cafe with string lights at dusk](https://unsplash.com/photos/outdoor-cafe-with-string-lights-at-dusk-nFRRqDEkzMs) | Nikita Kulikov |
 | Whole restaurant | [A long table with candles and flowers on it](https://unsplash.com/photos/a-long-table-with-candles-and-flowers-on-it-ZueZt8hMdvw) | Tetiana Thiel |
 | Kitchen band | [Person sheeting dough](https://unsplash.com/photos/person-sheeting-dough-4nXkhLCrkLo) | Jorge Zapata |
+| Set menus (arch) | [A pile of rolled up noodles on top of a table](https://unsplash.com/photos/a-pile-of-rolled-up-noodles-on-top-of-a-table-igVKYLuR8gs) | Kate Mishchankova |
+| Enquiry (arch) | [Selective focus photography of wine glass and shot glass on table](https://unsplash.com/photos/selective-focus-photography-of-wine-glass-and-shot-glass-on-table-eNjFALLamYo) | Arthur Chauvineau |
 
 ## Notes and assumptions
 
 - "Neutral Bay" is the address; copy says North Sydney because that is what people search, and the brief's own target phrase.
 - No facts were added beyond the brief. The Event schema is deliberately omitted: there are no dated events to describe accurately.
 - Set-menu labels (Lunch, Classic, Tasting) are English glosses of the Italian names, not new facts.
+- The "Good to know" tiles restate FAQ facts (kids, parking, access, cakeage) in short form; they add nothing new.
+- `/studio` and `/api/` are disallowed in `robots.txt`, and the Studio is excluded from the sitemap.
