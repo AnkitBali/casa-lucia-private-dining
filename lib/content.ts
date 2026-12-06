@@ -52,12 +52,30 @@ export const hours: {
 ];
 
 export const hero = {
-  eyebrow: "Private dining · Neutral Bay, Sydney",
-  title: "Private dining in North Sydney, around one long table.",
-  lead: "Handmade pasta, wood-fired mains and a wine cellar all to yourselves. Book La Cantina for 24 seated, or take the Terrazza for up to 40.",
+  eyebrow: "Private dining · Neutral Bay",
+  title: "Private dining in North Sydney,",
+  titleAccent: "around one long table.",
+  lead: "Handmade pasta, wood-fired mains and a wine cellar all to yourselves. La Cantina seats 24. The Terrazza seats 40. Take the whole restaurant for up to 90.",
   cta: "Enquire about your event",
   secondaryCta: "See the spaces",
-  highlights: ["Seats 24–90 guests", "From A$85 per guest", "Reply within 1 business day"],
+  image: "/images/hero-long-table.jpg",
+  imageAlt: "A long dining table set with flowers and candles, ready for a private event",
+  stats: [
+    { value: "24–90", label: "guests seated" },
+    { value: "A$85", label: "set menus from, per guest" },
+    { value: "1 day", label: "reply from our events team" },
+  ],
+};
+
+export const intro = {
+  kicker: "Since 2014",
+  text: "Casa Lucia is chef Lucia Ferraro's Northern Italian kitchen in Neutral Bay. We make the pasta by hand, cook the mains over wood, and pour Italian and NSW wines. For your event, we give you the room and look after the rest.",
+};
+
+export const kitchen = {
+  image: "/images/kitchen-pasta.jpg",
+  imageAlt: "A chef's floured hands lifting fresh ribbons of pasta from a pasta machine",
+  lines: ["Pasta, made by hand.", "Mains, cooked over wood.", "Wine, from Italy and NSW."],
 };
 
 export type Space = {
@@ -83,7 +101,7 @@ export const spaces: Space[] = [
     description:
       "Our wine cellar, closed off just for you. Good for birthdays, board dinners and long lunches. It has its own sound system and a screen for speeches or slideshows.",
     image: "/images/la-cantina.jpg",
-    imageAlt: "White wine being poured into a glass at a set table",
+    imageAlt: "A long, warmly lit wine cellar lined with bottles",
   },
   {
     id: "terrazza",
@@ -107,7 +125,7 @@ export const spaces: Space[] = [
     description:
       "Every room, every table, only your guests. Available on Sundays and Mondays. Ideal for weddings, milestone parties and company events.",
     image: "/images/whole-restaurant.jpg",
-    imageAlt: "Long white table with yellow chairs in a large dining room",
+    imageAlt: "A long candlelit table set with white flowers and glassware",
   },
 ];
 
