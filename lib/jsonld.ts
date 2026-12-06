@@ -36,7 +36,7 @@ export const restaurantJsonLd = {
   makesOffer: setMenus.map((m) => ({
     "@type": "Offer",
     name: `${m.name} set menu`,
-    description: m.includes + (m.note && m.name === "Degustazione" ? `. ${m.note}` : ""),
+    description: m.includes + (m.note ? `. ${m.note}` : ""),
     price: m.price,
     priceCurrency: "AUD",
     priceSpecification: {

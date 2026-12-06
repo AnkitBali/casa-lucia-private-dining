@@ -258,19 +258,13 @@ export default function PrivateDiningPage() {
                 >
                   {/* Inset rule, like a printed menu card */}
                   <div className="flex h-full flex-col items-center border border-terracotta/40 px-6 py-10 text-center">
-                    {m.note && m.name === "Pranzo" ? (
-                      <p className="eyebrow text-terracotta-dark">{m.note}</p>
-                    ) : (
-                      <p className="eyebrow text-terracotta-dark">
-                        {m.name === "Degustazione" ? "Tasting" : "Dinner"}
-                      </p>
-                    )}
+                    <p className="eyebrow text-terracotta-dark">{m.label}</p>
                     <h3 className="mt-3 font-serif text-3xl font-medium">{m.name}</h3>
                     <Ornament className="mt-5 text-terracotta" />
                     <p className="mt-5 font-serif text-5xl">{aud(m.price)}</p>
                     <p className="mt-1 text-sm text-charcoal/75">per guest</p>
                     <p className="mt-6 text-base font-medium">{m.includes}</p>
-                    {m.name === "Degustazione" && m.note && (
+                    {m.note && (
                       <p className="mt-2 text-sm italic text-charcoal/80">{m.note}</p>
                     )}
                   </div>

@@ -131,16 +131,18 @@ export const spaces: Space[] = [
 
 export type SetMenu = {
   name: string;
+  label: string; // small heading above the name (English gloss of the Italian name)
   price: number; // AUD per guest
   includes: string;
   note?: string;
 };
 
 export const setMenus: SetMenu[] = [
-  { name: "Pranzo", price: 85, includes: "3 courses, shared antipasti", note: "Lunch" },
-  { name: "Classico", price: 110, includes: "4 courses, shared antipasti" },
+  { name: "Pranzo", label: "Lunch", price: 85, includes: "3 courses, shared antipasti" },
+  { name: "Classico", label: "Classic", price: 110, includes: "4 courses, shared antipasti" },
   {
     name: "Degustazione",
+    label: "Tasting",
     price: 145,
     includes: "6 courses",
     note: "Matched wines option, +A$75 per guest",
