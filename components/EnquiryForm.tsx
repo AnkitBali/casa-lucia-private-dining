@@ -22,7 +22,7 @@ declare global {
 const initialState: EnquiryState = { status: "idle", values: emptyValues, errors: {} };
 
 const field =
-  "mt-1 block w-full min-h-12 rounded-lg border border-charcoal/40 bg-white px-3 py-2 text-base text-charcoal";
+  "mt-1.5 block w-full min-h-12 rounded-sm border border-charcoal/35 bg-white px-3 py-2 text-base text-charcoal focus:border-terracotta";
 
 function Field({
   id,
@@ -107,7 +107,7 @@ export default function EnquiryForm() {
         ref={successRef}
         tabIndex={-1}
         role="status"
-        className="rounded-2xl bg-white p-8 shadow-sm outline-none"
+        className="rounded-sm bg-cream p-8 text-charcoal shadow-xl outline-none md:p-10"
       >
         <h3 className="font-serif text-2xl font-semibold">Thank you. Your enquiry is in.</h3>
         <p className="mt-3 text-lg">
@@ -130,9 +130,9 @@ export default function EnquiryForm() {
       action={action}
       onSubmit={onSubmit}
       noValidate
-      className="space-y-5 rounded-2xl bg-white p-6 shadow-sm md:p-8"
+      className="space-y-5 rounded-sm bg-cream p-6 text-charcoal shadow-xl md:p-10"
     >
-      <h3 className="font-serif text-2xl font-semibold">{copy.heading}</h3>
+      <h3 className="font-serif text-2xl font-medium md:text-3xl">{copy.heading}</h3>
 
       {/* Honeypot, hidden from people and assistive tech */}
       <div aria-hidden="true" className="absolute -left-[9999px]">
@@ -198,7 +198,7 @@ export default function EnquiryForm() {
       <button
         type="submit"
         disabled={pending}
-        className="min-h-12 w-full rounded-full bg-terracotta-dark px-6 py-3 text-base font-semibold text-cream hover:bg-charcoal disabled:opacity-60"
+        className="min-h-12 w-full rounded-full bg-charcoal px-6 py-3 text-base font-semibold text-cream hover:bg-terracotta-dark disabled:opacity-60"
       >
         {pending ? "Sending…" : "Send enquiry"}
       </button>
