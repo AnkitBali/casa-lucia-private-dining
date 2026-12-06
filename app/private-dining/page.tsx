@@ -20,7 +20,7 @@ export async function generateMetadata(): Promise<Metadata> {
     locale: "en_AU",
     title: meta.title,
     description: meta.description,
-    // The image comes from app/private-dining/opengraph-image.tsx
+    // The image comes from app/private-dining/opengraph-image.jpg (static, under 40 KB)
   },
   twitter: { card: "summary_large_image", title: meta.title, description: meta.description },
   };

@@ -12,7 +12,7 @@ export const restaurantJsonLd = ({ setMenus }: Pick<PageContent, "setMenus">) =>
   url: pageUrl,
   telephone: business.phoneSchema,
   email: business.email,
-  image: `${SITE_URL}/private-dining/opengraph-image`,
+  image: `${SITE_URL}/private-dining/opengraph-image.jpg`,
   servesCuisine: business.cuisine,
   priceRange: business.priceRange,
   foundingDate: String(business.opened),
