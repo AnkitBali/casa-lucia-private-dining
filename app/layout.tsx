@@ -1,6 +1,8 @@
 import type { Metadata, Viewport } from "next";
 import { Fraunces, Inter } from "next/font/google";
 import Script from "next/script";
+import { ThemeProvider } from "@/components/ThemeProvider";
+import { themeInitScript } from "@/lib/theme";
 import { GTM_ID, SITE_URL } from "@/lib/site";
 import "./globals.css";
 
@@ -19,17 +21,29 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#b4532a",
+  // "light dark" tells browsers we ship our own dark theme, so they don't apply forced dark mode on top.
+  colorScheme: "light dark",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#f6efe4" },
+    { media: "(prefers-color-scheme: dark)", color: "#1a1714" },
+  ],
   width: "device-width",
   initialScale: 1,
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en-AU" className={`${inter.variable} ${fraunces.variable}`}>
+    // suppressHydrationWarning: the head script sets data-theme before React hydrates.
+    <html lang="en-AU" className={`${inter.variable} ${fraunces.variable}`} suppressHydrationWarning>
+      <head>
+        {/* beforeInteractive puts this tiny script in the server HTML <head>, so the theme is set before first paint (no flash). */}
+        <Script id="theme-init" strategy="beforeInteractive">
+          {themeInitScript}
+        </Script>
+      </head>
       {/* suppressHydrationWarning: browser extensions (e.g. ColorZilla's cz-shortcut-listen) add attributes to <body>. */}
       <body className="min-h-dvh antialiased" suppressHydrationWarning>
-        {children}
+        <ThemeProvider>{children}</ThemeProvider>
         {/* lazyOnload: GTM loads after the page is idle, so it never competes with LCP. */}
         <Script id="gtm" strategy="lazyOnload">{`
           window.dataLayer = window.dataLayer || [];

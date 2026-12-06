@@ -1,6 +1,49 @@
 @import "tailwindcss";
 
+/* `dark:` utilities follow our data-theme attribute, not the raw media query */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+/*
+ * Theme tokens. Brand colours (terracotta, olive, cream, charcoal) never change.
+ * Semantic tokens below switch with <html data-theme>, set before paint by the
+ * script in app/layout.tsx and kept in sync by components/ThemeProvider.tsx.
+ */
+:root {
+  color-scheme: light;
+  --surface: #f6efe4; /* page background (brand cream) */
+  --surface-2: #ece2d2; /* tinted band */
+  --ink: #222222; /* body text (brand charcoal) */
+  --accent: #8f3f1d; /* terracotta for small text, AA on cream */
+  --accent-2: #5e6b3a; /* olive for small text */
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --surface: #1a1714;
+  --surface-2: #26211c;
+  --ink: #f3ece1;
+  --accent: #e3936b;
+  --accent-2: #b3c08a;
+}
+
+/* No JavaScript: still follow the device setting */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) {
+    color-scheme: dark;
+    --surface: #1a1714;
+    --surface-2: #26211c;
+    --ink: #f3ece1;
+    --accent: #e3936b;
+    --accent-2: #b3c08a;
+  }
+}
+
 @theme inline {
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-ink: var(--ink);
+  --color-accent: var(--accent);
+  --color-accent-2: var(--accent-2);
   --color-terracotta: #b4532a;
   --color-terracotta-dark: #8f3f1d; /* AA contrast for small text and buttons */
   --color-olive: #5e6b3a;
@@ -24,9 +67,9 @@ html {
 
 body {
   /* Faint paper grain on the cream background: a tiny inline SVG, no request */
-  background-color: var(--color-cream);
+  background-color: var(--surface);
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.13 0 0 0 0 0.1 0 0 0 0 0.08 0 0 0 .05 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-  color: var(--color-charcoal);
+  color: var(--ink);
   font-family: var(--font-inter), system-ui, sans-serif;
 }
 
@@ -49,4 +92,25 @@ body {
 
 section[id] {
   scroll-margin-top: 1rem;
+}
+
+/* Theme toggle: show the icon/label for the current theme without waiting for React */
+.theme-icon-dark,
+.theme-label-dark {
+  display: none;
+}
+:root[data-theme="dark"] .theme-icon-light,
+:root[data-theme="dark"] .theme-label-light {
+  display: none;
+}
+:root[data-theme="dark"] .theme-icon-dark {
+  display: block;
+}
+:root[data-theme="dark"] .theme-label-dark {
+  display: inline;
+}
+
+/* Dark: drop the paper grain, it only reads on cream */
+:root[data-theme="dark"] body {
+  background-image: none;
 }
