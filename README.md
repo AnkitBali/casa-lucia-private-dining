@@ -53,10 +53,17 @@ Claude Code wrote the first pass of the scaffold, content file, schema and form.
 2. **Plugins and theme weight:** audit and remove unused plugins, page-builder bloat, render-blocking CSS/JS, and third-party tags.
 3. **Images and fonts:** compress, serve WebP/AVIF at the right sizes, lazy-load below the fold, preload the hero image, self-host fonts.
 
-## Photo credits and placeholders
+## Photo credits
 
-The three space images in `public/images/` are placeholder illustrations I drew as SVGs, not photos. The brief asks for free photos credited here.
-_To do: swap in Unsplash/Pexels photos and list photographer and URL for each below._
+All photos are from [Unsplash](https://unsplash.com) (free to use under the Unsplash licence), resized to 1200×900 JPEG.
+
+| Used for | Photo | Photographer |
+|---|---|---|
+| La Cantina | [A group of people sitting around a table with plates of food](https://unsplash.com/photos/a-group-of-people-sitting-around-a-table-with-plates-of-food-_EN2OnJb9Ao) | Racha Debbech |
+| Terrazza | [Outdoor cafe with string lights at dusk](https://unsplash.com/photos/outdoor-cafe-with-string-lights-at-dusk-nFRRqDEkzMs) | Nikita Kulikov |
+| Whole restaurant | [Long dining table set with yellow chairs in a restaurant](https://unsplash.com/photos/long-dining-table-set-with-yellow-chairs-in-a-restaurant-GKFIuuMC_WM) | Jose Marroquin |
+
+These are stand-ins: they are not photos of Casa Lucia and the real venue would supply its own.
 
 ## Notes and assumptions
 

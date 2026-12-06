@@ -82,8 +82,8 @@ export const spaces: Space[] = [
     notes: "Private room, own sound system and screen",
     description:
       "Our wine cellar, closed off just for you. Good for birthdays, board dinners and long lunches. It has its own sound system and a screen for speeches or slideshows.",
-    image: "/images/la-cantina.svg",
-    imageAlt: "Illustration of a candle-lit wine-cellar dining room",
+    image: "/images/la-cantina.jpg",
+    imageAlt: "White wine being poured into a glass at a set table",
   },
   {
     id: "terrazza",
@@ -94,8 +94,8 @@ export const spaces: Space[] = [
     notes: "Semi-private, heaters in winter",
     description:
       "Our covered terrace. Semi-private, step-free, and warm in winter thanks to the heaters. A good fit for bigger tables and cocktail-style evenings.",
-    image: "/images/terrazza.svg",
-    imageAlt: "Illustration of a covered terrace with string lights",
+    image: "/images/terrazza.jpg",
+    imageAlt: "Covered terrace with string lights and café tables at dusk",
   },
   {
     id: "whole",
@@ -106,8 +106,8 @@ export const spaces: Space[] = [
     notes: "Exclusive hire, Sundays and Mondays only",
     description:
       "Every room, every table, only your guests. Available on Sundays and Mondays. Ideal for weddings, milestone parties and company events.",
-    image: "/images/whole-restaurant.svg",
-    imageAlt: "Illustration of a full dining room set for a large party",
+    image: "/images/whole-restaurant.jpg",
+    imageAlt: "Long white table with yellow chairs in a large dining room",
   },
 ];
 

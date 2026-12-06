@@ -97,7 +97,6 @@ export default function PrivateDiningPage() {
                   width={800}
                   height={600}
                   sizes="(min-width: 768px) 33vw, 100vw"
-                  unoptimized
                   priority={i === 0}
                   className="h-auto w-full"
                 />
