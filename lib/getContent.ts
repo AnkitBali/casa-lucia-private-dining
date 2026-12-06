@@ -12,6 +12,8 @@ export type PageContent = {
   setMenus: defaults.SetMenu[];
   pricing: typeof defaults.pricing;
   faqs: typeof defaults.faqs;
+  goodToKnow: typeof defaults.goodToKnow;
+  photos: typeof defaults.photos;
 };
 
 const fallback: PageContent = {
@@ -23,6 +25,8 @@ const fallback: PageContent = {
   setMenus: defaults.setMenus,
   pricing: defaults.pricing,
   faqs: defaults.faqs,
+  goodToKnow: defaults.goodToKnow,
+  photos: defaults.photos,
 };
 
 /** Cache tag the Sanity webhook revalidates (see app/api/revalidate). */
@@ -37,7 +41,12 @@ const PAGE_QUERY = defineQuery(`*[_type == "privateDiningPage" && _id == "privat
   spaces[]{ ..., "image": image.asset->url, "imageAlt": image.alt },
   setMenus,
   pricing,
-  faqs
+  faqs,
+  goodToKnow,
+  "photos": {
+    "menus": { "src": menusImage.asset->url, "alt": menusImage.alt },
+    "enquiry": { "src": enquiryImage.asset->url, "alt": enquiryImage.alt }
+  }
 }`);
 
 const client = sanityEnabled
@@ -79,6 +88,11 @@ export async function getPageContent(): Promise<PageContent> {
       setMenus: nonEmpty(doc.setMenus as defaults.SetMenu[] | undefined, fallback.setMenus),
       pricing: mergeObject(fallback.pricing, doc.pricing),
       faqs: nonEmpty(doc.faqs as PageContent["faqs"] | undefined, fallback.faqs),
+      goodToKnow: nonEmpty(doc.goodToKnow as PageContent["goodToKnow"] | undefined, fallback.goodToKnow),
+      photos: {
+        menus: mergeObject(fallback.photos.menus, doc.photos?.menus),
+        enquiry: mergeObject(fallback.photos.enquiry, doc.photos?.enquiry),
+      },
     };
   } catch (err) {
     // Never fail a build or a page because the CMS is unreachable.

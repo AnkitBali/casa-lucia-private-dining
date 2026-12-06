@@ -45,6 +45,9 @@ const doc = {
   setMenus: c.setMenus.map((m) => ({ _key: key(m.name), ...m })),
   pricing: c.pricing,
   faqs: c.faqs.map((f) => ({ _key: key(f.question), ...f })),
+  goodToKnow: c.goodToKnow.map((g) => ({ _key: g.icon, ...g })),
+  menusImage: asset(c.photos.menus.src, c.photos.menus.alt),
+  enquiryImage: asset(c.photos.enquiry.src, c.photos.enquiry.alt),
 };
 
 const out = path.join(__dirname, "seed.ndjson");

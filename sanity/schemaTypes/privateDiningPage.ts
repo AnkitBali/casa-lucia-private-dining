@@ -138,6 +138,7 @@ export const privateDiningPage = defineType({
         }),
       ],
     }),
+    img("menusImage", "Photo beside the menus"),
     defineField({
       name: "pricing",
       type: "object",
@@ -165,6 +166,25 @@ export const privateDiningPage = defineType({
         }),
       ],
     }),
+    defineField({
+      name: "goodToKnow",
+      title: "Good to know (icon tiles)",
+      type: "array",
+      group: "faqs",
+      validation: (r) => r.max(4),
+      of: [
+        defineArrayMember({
+          type: "object",
+          fields: [
+            defineField({ name: "icon", type: "string", options: { list: ["kids", "parking", "access", "cake"] } }),
+            defineField({ name: "title", type: "string" }),
+            defineField({ name: "text", type: "string" }),
+          ],
+          preview: { select: { title: "title", subtitle: "text" } },
+        }),
+      ],
+    }),
+    img("enquiryImage", "Photo in the enquiry section"),
   ],
   preview: { prepare: () => ({ title: "Private dining page" }) },
 });

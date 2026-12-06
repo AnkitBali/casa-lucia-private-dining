@@ -129,6 +129,20 @@ export const spaces: Space[] = [
   },
 ];
 
+/** Quick facts shown as icon tiles above the FAQ. Icons: kids | parking | access | cake. */
+export const goodToKnow: { icon: "kids" | "parking" | "access" | "cake"; title: string; text: string }[] = [
+  { icon: "kids", title: "Kids welcome", text: "Children's menu, A$35." },
+  { icon: "parking", title: "Parking nearby", text: "Grosvenor Lane car park, 3 minutes' walk." },
+  { icon: "access", title: "Step-free entry", text: "Accessible bathroom. Terrazza is step-free." },
+  { icon: "cake", title: "Bring the cake", text: "BYO celebration cake, A$5 per guest." },
+];
+
+/** Supporting photos for the menus and enquiry sections. */
+export const photos = {
+  menus: { src: "/images/pasta-nests.jpg", alt: "Nests of fresh handmade tagliatelle dusted with flour" },
+  enquiry: { src: "/images/candlelit-glasses.jpg", alt: "Wine glasses and candlelight on a set dinner table" },
+};
+
 export type SetMenu = {
   name: string;
   label: string; // small heading above the name (English gloss of the Italian name)
