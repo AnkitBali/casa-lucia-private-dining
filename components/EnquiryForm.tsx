@@ -205,7 +205,7 @@ export default function EnquiryForm({ spaces }: { spaces: SpaceInfo[] }) {
       </button>
       {state.status === "error" && Object.keys(clientErrors).length === 0 && (
         <p role="alert" className="text-sm font-medium text-red-800 dark:text-red-300">
-          Please fix the highlighted fields and try again.
+          {state.message ?? "Please fix the highlighted fields and try again."}
         </p>
       )}
     </form>

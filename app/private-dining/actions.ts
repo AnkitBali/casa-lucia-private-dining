@@ -7,10 +7,12 @@ import {
   validateEnquiry,
 } from "@/lib/validation";
 import { getPageContent } from "@/lib/getContent";
+import { storeEnquiry } from "@/lib/enquiries";
+import { business } from "@/lib/content";
 
 export type EnquiryState =
   | { status: "idle"; values: EnquiryValues; errors: EnquiryErrors }
-  | { status: "error"; values: EnquiryValues; errors: EnquiryErrors }
+  | { status: "error"; values: EnquiryValues; errors: EnquiryErrors; message?: string }
   | { status: "success"; values: EnquiryValues; errors: EnquiryErrors; space: string; guests: number };
 
 const str = (fd: FormData, key: string) => {
@@ -42,8 +44,18 @@ export async function submitEnquiry(
   const errors = validateEnquiry(values, spaces);
   if (Object.keys(errors).length > 0) return { status: "error", values, errors };
 
-  // No email service for this test: log the enquiry on the server.
-  console.log("[private-dining enquiry]", JSON.stringify({ ...values, receivedAt: new Date().toISOString() }));
+  // Save to the private "enquiries" dataset; the team reads it in the dashboard (/admin/enquiries).
+  try {
+    await storeEnquiry(values);
+  } catch (err) {
+    console.error("[private-dining enquiry] could not store", err);
+    return {
+      status: "error",
+      values,
+      errors: {},
+      message: `Sorry, we couldn't send your enquiry just now. Please try again, or call us on ${business.phoneDisplay}.`,
+    };
+  }
 
   return {
     status: "success",
