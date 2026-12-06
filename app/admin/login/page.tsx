@@ -5,6 +5,14 @@ import LoginForm from "./LoginForm";
 export const metadata: Metadata = {
   title: "Sign in | Casa Lucia Dashboard",
   robots: { index: false, follow: false },
+  openGraph: {
+    type: "website",
+    siteName: "Casa Lucia Ristorante",
+    title: "Casa Lucia Dashboard",
+    description: "Edit the private dining page and manage enquiries in one place.",
+    // Named explicitly: setting openGraph here replaces the inherited file-based image.
+    images: [{ url: "/admin/opengraph-image.jpg", width: 1200, height: 630, alt: "Casa Lucia dashboard: edit the private dining page and manage enquiries" }],
+  },
 };
 
 export default async function AdminLogin({ searchParams }: { searchParams: Promise<{ next?: string }> }) {
