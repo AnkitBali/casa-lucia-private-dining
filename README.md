@@ -64,8 +64,11 @@ Finally, in sanity.io/manage → API → Webhooks, add a webhook: URL `https://c
 | `STUDIO_USERNAME` | login username |
 | `STUDIO_PASSWORD` | login password |
 | `STUDIO_SESSION_SECRET` | long random string that signs the session cookie |
+| `SANITY_STUDIO_EDITOR_TOKEN` | Sanity API token with the Editor role (server-only) |
 
-Changing the password or the secret signs everyone out. Saving content still needs a Sanity account that is a member of the project, so this gate is an extra layer in front of Sanity's own sign-in, not a replacement for it.
+Changing the password or the secret signs everyone out.
+
+After this login the Studio opens already signed in: there is no second Sanity login. [`/studio/token`](app/studio/token/route.ts) hands the Studio a Sanity **Editor** token (`SANITY_STUDIO_EDITOR_TOKEN`, an env var scoped to this project only), and only to a request with a valid session cookie. [`AutoSignInStudio`](components/AutoSignInStudio.tsx) stores it where Studio looks for its token before Studio loads. `/studio/logout` clears the cookie and, via `Clear-Site-Data`, the stored token. The trade-off is that the admin password now protects edit access to the content, so use a strong one in production. To revoke access, delete the token in sanity.io/manage → API → Tokens.
 
 Other optional env vars: `NEXT_PUBLIC_SITE_URL` (canonical origin; defaults to the Vercel production URL) and `NEXT_PUBLIC_GTM_ID` (defaults to `GTM-XXXXXXX`).
 
