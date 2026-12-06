@@ -90,8 +90,10 @@ body {
   outline-offset: 3px;
 }
 
-section[id] {
-  scroll-margin-top: 1rem;
+/* Anchor jumps land below the fixed header */
+section[id],
+main[id] {
+  scroll-margin-top: 5rem;
 }
 
 /* Theme toggle: show the icon/label for the current theme without waiting for React */

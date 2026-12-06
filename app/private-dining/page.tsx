@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import EnquiryForm from "@/components/EnquiryForm";
+import StickyHeader from "@/components/StickyHeader";
 import ThemeToggle from "@/components/ThemeToggle";
 import { business, hours } from "@/lib/content";
 import { getPageContent } from "@/lib/getContent";
@@ -89,6 +90,38 @@ export default async function PrivateDiningPage() {
         dangerouslySetInnerHTML={{ __html: toJson(faqJsonLd(content)) }}
       />
 
+      {/* ---------- Sticky header ---------- */}
+      <StickyHeader>
+        <nav
+          aria-label="Main"
+          className="mx-auto flex w-full max-w-6xl items-center justify-between px-5 py-4 transition-[padding] duration-300 md:py-5 md:group-data-[scrolled=true]:py-3"
+        >
+          <a href="#" aria-label="Casa Lucia, back to top" className="rounded-sm">
+            <Wordmark light />
+          </a>
+          <div className="flex items-center gap-2 text-sm font-medium md:gap-6">
+            <a href="#spaces" className="hidden hover:underline md:inline">Spaces</a>
+            <a href="#menus" className="hidden hover:underline md:inline">Set menus</a>
+            <a href="#faq" className="hidden hover:underline md:inline">FAQ</a>
+            <a
+              href={`tel:${business.phoneHref}`}
+              className="rounded-full border border-cream/60 px-3 py-2 hover:bg-cream hover:text-charcoal md:px-4"
+            >
+              <span className="sr-only">Call </span>
+              {business.phoneDisplay}
+            </a>
+            {/* Desktop: the main action joins the bar once the hero button scrolls away */}
+            <a
+              href="#enquire"
+              className="hidden rounded-full bg-terracotta-dark px-5 py-2 font-semibold text-cream hover:bg-terracotta md:group-data-[scrolled=true]:inline-flex"
+            >
+              Enquire
+            </a>
+            <ThemeToggle />
+          </div>
+        </nav>
+      </StickyHeader>
+
       {/* ---------- Hero ---------- */}
       <header className="relative isolate flex min-h-[92svh] flex-col overflow-hidden bg-charcoal text-cream">
         <Image
@@ -106,24 +139,7 @@ export default async function PrivateDiningPage() {
           className="absolute inset-0 -z-10 bg-gradient-to-t from-charcoal via-charcoal/70 to-charcoal/30 md:bg-gradient-to-r md:from-charcoal/95 md:via-charcoal/65 md:to-charcoal/10"
         />
 
-        <nav aria-label="Main" className="mx-auto flex w-full max-w-6xl items-center justify-between px-5 py-5">
-          <Wordmark light />
-          <div className="flex items-center gap-3 text-sm font-medium md:gap-6">
-            <a href="#spaces" className="hidden hover:underline md:inline">Spaces</a>
-            <a href="#menus" className="hidden hover:underline md:inline">Set menus</a>
-            <a href="#faq" className="hidden hover:underline md:inline">FAQ</a>
-            <a
-              href={`tel:${business.phoneHref}`}
-              className="rounded-full border border-cream/60 px-4 py-2 hover:bg-cream hover:text-charcoal"
-            >
-              <span className="sr-only">Call </span>
-              {business.phoneDisplay}
-            </a>
-            <ThemeToggle />
-          </div>
-        </nav>
-
-        <div className="mx-auto flex w-full max-w-6xl flex-1 flex-col justify-end px-5 pb-10 pt-16 md:justify-center md:pb-16">
+        <div className="mx-auto flex w-full max-w-6xl flex-1 flex-col justify-end px-5 pb-10 pt-28 md:justify-center md:pb-16">
           <p className="eyebrow flex items-center gap-3 text-cream/90">
             <span aria-hidden="true" className="h-px w-8 bg-terracotta" />
             {hero.eyebrow}
