@@ -289,20 +289,21 @@ export default async function PrivateDiningPage() {
               </div>
             </div>
 
-            <div className="md:col-span-7">
+            {/* min-w-0: lets the card shrink to the column instead of being pushed wider by the long menu names */}
+            <div className="min-w-0 md:col-span-7">
               {/* The menu card, styled like a printed menu */}
               <div className="bg-cream p-2 text-charcoal shadow-2xl shadow-black/30">
-                <div className="border border-terracotta/40 px-6 py-10 md:px-12 md:py-14">
+                <div className="border border-terracotta/40 px-4 py-10 min-[400px]:px-6 md:px-12 md:py-14">
                   <p className="text-center font-serif text-sm italic text-charcoal/75">Casa Lucia · Private dining</p>
                   <Ornament className="mt-4 text-terracotta" />
                   <ul className="mt-8 space-y-10">
                     {setMenus.map((m) => (
                       <li key={m.name}>
                         <p className="eyebrow text-terracotta-dark">{m.label}</p>
-                        <div className="mt-1 flex items-baseline gap-3">
-                          <h3 className="font-serif text-3xl font-medium md:text-4xl">{m.name}</h3>
-                          <span aria-hidden="true" className="mb-2 flex-1 border-b-2 border-dotted border-charcoal/25" />
-                          <p className="font-serif text-3xl md:text-4xl">
+                        <div className="mt-1 flex flex-wrap items-baseline gap-x-3">
+                          <h3 className="font-serif text-2xl font-medium min-[400px]:text-3xl md:text-4xl">{m.name}</h3>
+                          <span aria-hidden="true" className="mb-2 min-w-6 flex-1 border-b-2 border-dotted border-charcoal/25" />
+                          <p className="font-serif text-2xl min-[400px]:text-3xl md:text-4xl">
                             {aud(m.price)}
                             <span className="sr-only"> per guest</span>
                           </p>
