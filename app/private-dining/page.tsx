@@ -25,7 +25,6 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 const aud = (n: number) => `A$${n.toLocaleString("en-AU")}`;
-const fullAddress = `${business.streetAddress}, ${business.locality} ${business.region} ${business.postalCode}`;
 
 const btnPrimary =
   "inline-flex min-h-12 items-center justify-center rounded-full bg-terracotta-dark px-7 py-3 text-base font-semibold text-cream transition-colors hover:bg-terracotta";
@@ -38,6 +37,27 @@ function Ornament({ className = "" }: { className?: string }) {
       <span className="size-1.5 rotate-45 bg-current" />
       <span className="h-px w-10 bg-current opacity-50" />
     </div>
+  );
+}
+
+/** Simple line icons for the "Good to know" tiles. */
+function Icon({ name }: { name: "kids" | "parking" | "access" | "cake" }) {
+  const p = { fill: "none", stroke: "currentColor", strokeWidth: 1.6, strokeLinecap: "round" as const, strokeLinejoin: "round" as const };
+  return (
+    <svg viewBox="0 0 24 24" className="size-6" aria-hidden="true">
+      {name === "kids" && (
+        <g {...p}><circle cx="12" cy="6" r="2.5" /><path d="M12 9v6m0 0-3 5m3-5 3 5M7 11h10" /></g>
+      )}
+      {name === "parking" && (
+        <g {...p}><rect x="4" y="3" width="16" height="18" rx="3" /><path d="M10 17V7h3a3 3 0 0 1 0 6h-3" /></g>
+      )}
+      {name === "access" && (
+        <g {...p}><circle cx="11" cy="4.5" r="1.8" /><path d="M11 7v6h5l2 5" /><path d="M8 10a5 5 0 1 0 6.5 7" /></g>
+      )}
+      {name === "cake" && (
+        <g {...p}><path d="M4 20h16v-7a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2z" /><path d="M4 15c2 1.5 4 1.5 5.3 0 1.4 1.5 3.6 1.5 5 0 1.4 1.5 3.7 1.5 5.7 0" /><path d="M12 11V7" /><path d="M12 3.5c.8.9.8 1.8 0 2.5-.8-.7-.8-1.6 0-2.5z" /></g>
+      )}
+    </svg>
   );
 }
 
@@ -56,7 +76,7 @@ function Wordmark({ light = false }: { light?: boolean }) {
 
 export default async function PrivateDiningPage() {
   const content = await getPageContent();
-  const { hero, intro, kitchen, spaces, setMenus, pricing, faqs } = content;
+  const { hero, intro, kitchen, spaces, setMenus, pricing, faqs, goodToKnow, photos } = content;
   return (
     <>
       <script
@@ -232,59 +252,90 @@ export default async function PrivateDiningPage() {
           </div>
         </section>
 
-        {/* ---------- Set menus ---------- */}
-        <section id="menus" aria-labelledby="menus-title" className="bg-olive-dark text-cream">
-          <div className="mx-auto max-w-6xl px-5 py-20 md:py-28">
-            <div className="mx-auto max-w-2xl text-center">
-              <p className="eyebrow text-cream/80">Set menus</p>
-              <h2 id="menus-title" className="mt-3 font-serif text-4xl font-medium md:text-5xl">
-                Choose a menu. <em className="font-normal">We&apos;ll do the rest.</em>
-              </h2>
-              <p className="mt-4 text-lg text-cream/85">
-                Northern Italian cooking, shared antipasti to start. Prices are per guest.
-              </p>
+        {/* ---------- Set menus: arched photo + printed menu ---------- */}
+        <section id="menus" aria-labelledby="menus-title" className="relative overflow-hidden bg-olive-dark text-cream">
+          <div className="mx-auto grid max-w-6xl gap-12 px-5 py-20 md:grid-cols-12 md:gap-16 md:py-28">
+            <div className="md:col-span-5">
+              <div className="md:sticky md:top-10">
+                <p className="eyebrow text-cream/80">Set menus</p>
+                <h2 id="menus-title" className="mt-3 font-serif text-4xl font-medium leading-tight md:text-5xl">
+                  Choose a menu. <em className="font-normal text-[#f0c6a8]">We&apos;ll do the rest.</em>
+                </h2>
+                <p className="mt-4 text-lg leading-relaxed text-cream/85">
+                  Northern Italian cooking, with shared antipasti to start. Prices are per guest.
+                </p>
+                {/* Arch: a nod to the doorways of an Italian trattoria */}
+                <div className="relative mt-10 hidden aspect-[4/5] overflow-hidden rounded-t-full border-4 border-cream/15 md:block">
+                  <Image src={photos.menus.src} alt={photos.menus.alt} fill sizes="(min-width: 1152px) 420px, 38vw" className="object-cover" />
+                </div>
+              </div>
             </div>
 
-            <div className="mt-14 grid gap-6 md:grid-cols-3">
-              {setMenus.map((m) => (
-                <article
-                  key={m.name}
-                  className="bg-cream p-2 text-charcoal"
-                >
-                  {/* Inset rule, like a printed menu card */}
-                  <div className="flex h-full flex-col items-center border border-terracotta/40 px-6 py-10 text-center">
-                    <p className="eyebrow text-terracotta-dark">{m.label}</p>
-                    <h3 className="mt-3 font-serif text-3xl font-medium">{m.name}</h3>
-                    <Ornament className="mt-5 text-terracotta" />
-                    <p className="mt-5 font-serif text-5xl">{aud(m.price)}</p>
-                    <p className="mt-1 text-sm text-charcoal/75">per guest</p>
-                    <p className="mt-6 text-base font-medium">{m.includes}</p>
-                    {m.note && (
-                      <p className="mt-2 text-sm italic text-charcoal/80">{m.note}</p>
-                    )}
-                  </div>
-                </article>
+            <div className="md:col-span-7">
+              {/* The menu card, styled like a printed menu */}
+              <div className="bg-cream p-2 text-charcoal shadow-2xl shadow-black/30">
+                <div className="border border-terracotta/40 px-6 py-10 md:px-12 md:py-14">
+                  <p className="text-center font-serif text-sm italic text-charcoal/75">Casa Lucia · Private dining</p>
+                  <Ornament className="mt-4 text-terracotta" />
+                  <ul className="mt-8 space-y-10">
+                    {setMenus.map((m) => (
+                      <li key={m.name}>
+                        <p className="eyebrow text-terracotta-dark">{m.label}</p>
+                        <div className="mt-1 flex items-baseline gap-3">
+                          <h3 className="font-serif text-3xl font-medium md:text-4xl">{m.name}</h3>
+                          <span aria-hidden="true" className="mb-2 flex-1 border-b-2 border-dotted border-charcoal/25" />
+                          <p className="font-serif text-3xl md:text-4xl">
+                            {aud(m.price)}
+                            <span className="sr-only"> per guest</span>
+                          </p>
+                        </div>
+                        <p className="mt-2 font-serif text-lg italic text-charcoal/85">{m.includes}</p>
+                        {m.note && <p className="mt-1 text-sm text-charcoal/75">{m.note}</p>}
+                      </li>
+                    ))}
+                  </ul>
+                  <Ornament className="mt-10 text-terracotta" />
+                  <p className="mt-4 text-center text-sm text-charcoal/75">All prices per guest, in Australian dollars.</p>
+                </div>
+              </div>
+
+              <dl className="mt-10 grid gap-6 text-sm leading-relaxed sm:grid-cols-3">
+                <div className="border-l-2 border-[#f0c6a8]/60 pl-4">
+                  <dt className="eyebrow text-cream/75">Minimum spend</dt>
+                  <dd className="mt-2">
+                    La Cantina: {aud(pricing.minSpendWeekend)} Fri and Sat nights, {aud(pricing.minSpendOther)} other times.
+                  </dd>
+                </div>
+                <div className="border-l-2 border-[#f0c6a8]/60 pl-4">
+                  <dt className="eyebrow text-cream/75">Deposit</dt>
+                  <dd className="mt-2">A {pricing.depositPercent}% deposit confirms your booking.</dd>
+                </div>
+                <div className="border-l-2 border-[#f0c6a8]/60 pl-4">
+                  <dt className="eyebrow text-cream/75">Dietary needs</dt>
+                  <dd className="mt-2">Vegetarian, vegan and gluten-free versions of every menu, with 5 days&apos; notice.</dd>
+                </div>
+              </dl>
+            </div>
+          </div>
+        </section>
+
+        {/* ---------- Good to know: icon tiles ---------- */}
+        <section aria-labelledby="gtk-title" className="border-b border-charcoal/10 bg-cream-dark">
+          <div className="mx-auto max-w-6xl px-5 py-14 md:py-16">
+            <h2 id="gtk-title" className="sr-only">Good to know</h2>
+            <ul className="grid grid-cols-2 gap-x-6 gap-y-10 md:grid-cols-4">
+              {goodToKnow.map((g) => (
+                <li key={g.title} className="flex flex-col items-start gap-3 md:flex-row md:gap-4">
+                  <span className="grid size-12 shrink-0 place-items-center rounded-full bg-terracotta-dark text-cream">
+                    <Icon name={g.icon} />
+                  </span>
+                  <span>
+                    <span className="block font-serif text-xl">{g.title}</span>
+                    <span className="mt-1 block text-sm leading-snug text-charcoal/80">{g.text}</span>
+                  </span>
+                </li>
               ))}
-            </div>
-
-            <dl className="mx-auto mt-14 grid max-w-4xl gap-8 border-t border-cream/25 pt-10 text-sm leading-relaxed md:grid-cols-3">
-              <div>
-                <dt className="eyebrow text-cream/75">Minimum spend</dt>
-                <dd className="mt-2">
-                  La Cantina: {aud(pricing.minSpendWeekend)} on Friday and Saturday nights, {aud(pricing.minSpendOther)} at other times.
-                </dd>
-              </div>
-              <div>
-                <dt className="eyebrow text-cream/75">Deposit</dt>
-                <dd className="mt-2">A {pricing.depositPercent}% deposit confirms your booking.</dd>
-              </div>
-              <div>
-                <dt className="eyebrow text-cream/75">Dietary needs</dt>
-                <dd className="mt-2">
-                  Vegetarian, vegan and gluten-free versions of every set menu, with 5 days&apos; notice.
-                </dd>
-              </div>
-            </dl>
+            </ul>
           </div>
         </section>
 
@@ -292,31 +343,36 @@ export default async function PrivateDiningPage() {
         <section id="faq" aria-labelledby="faq-title" className="mx-auto max-w-6xl px-5 py-20 md:py-28">
           <div className="grid gap-10 md:grid-cols-12">
             <div className="md:col-span-4">
-              <p className="eyebrow text-terracotta-dark">Good to know</p>
-              <h2 id="faq-title" className="mt-3 font-serif text-4xl font-medium md:text-5xl">
-                Questions, <em className="font-normal">answered.</em>
-              </h2>
-              <p className="mt-4 leading-relaxed text-charcoal/85">
-                Something else on your mind? Call us on{" "}
-                <a className="font-semibold underline underline-offset-4" href={`tel:${business.phoneHref}`}>
-                  {business.phoneDisplay}
-                </a>
-                .
-              </p>
+              <div className="md:sticky md:top-10">
+                <p className="eyebrow text-terracotta-dark">Questions</p>
+                <h2 id="faq-title" className="mt-3 font-serif text-4xl font-medium md:text-5xl">
+                  Before you <em className="font-normal">book.</em>
+                </h2>
+                <p className="mt-4 leading-relaxed text-charcoal/85">
+                  Something else on your mind? Call us on{" "}
+                  <a className="font-semibold underline underline-offset-4" href={`tel:${business.phoneHref}`}>
+                    {business.phoneDisplay}
+                  </a>
+                  .
+                </p>
+              </div>
             </div>
-            <div className="divide-y divide-charcoal/15 border-y border-charcoal/15 md:col-span-8">
-              {faqs.map((f) => (
-                <details key={f.question} className="group py-5">
-                  <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-6 font-serif text-xl [&::-webkit-details-marker]:hidden">
-                    {f.question}
+            <div className="md:col-span-8">
+              {faqs.map((f, i) => (
+                <details key={f.question} className="group border-t border-charcoal/15 py-6 last:border-b">
+                  <summary className="flex min-h-11 cursor-pointer list-none items-baseline gap-5 [&::-webkit-details-marker]:hidden">
+                    <span aria-hidden="true" className="w-8 shrink-0 font-serif text-sm text-terracotta-dark">
+                      {String(i + 1).padStart(2, "0")}
+                    </span>
+                    <span className="flex-1 font-serif text-xl md:text-2xl">{f.question}</span>
                     <span
                       aria-hidden="true"
-                      className="grid size-8 shrink-0 place-items-center rounded-full border border-charcoal/30 text-lg transition-transform group-open:rotate-45"
+                      className="grid size-8 shrink-0 place-items-center self-center rounded-full border border-charcoal/30 text-lg transition-all group-open:rotate-45 group-open:border-terracotta group-open:bg-terracotta-dark group-open:text-cream"
                     >
                       +
                     </span>
                   </summary>
-                  <p className="mt-3 max-w-prose pr-12 leading-relaxed text-charcoal/90">{f.answer}</p>
+                  <p className="mt-3 max-w-prose pl-[3.25rem] pr-12 leading-relaxed text-charcoal/90">{f.answer}</p>
                 </details>
               ))}
             </div>
@@ -324,12 +380,14 @@ export default async function PrivateDiningPage() {
         </section>
 
         {/* ---------- Enquiry ---------- */}
-        <section id="enquire" aria-labelledby="enquire-title" className="bg-terracotta-dark text-cream">
+        <section id="enquire" aria-labelledby="enquire-title" className="relative isolate overflow-hidden bg-terracotta-dark text-cream">
+          {/* Soft warm glow behind the form */}
+          <div aria-hidden="true" className="absolute -right-40 -top-40 -z-10 size-[36rem] rounded-full bg-terracotta opacity-60 blur-3xl" />
           <div className="mx-auto grid max-w-6xl gap-12 px-5 py-20 md:grid-cols-12 md:py-28">
             <div className="md:col-span-5">
               <p className="eyebrow text-cream/80">Enquire</p>
-              <h2 id="enquire-title" className="mt-3 font-serif text-4xl font-medium md:text-5xl">
-                Let&apos;s plan <em className="font-normal">your table.</em>
+              <h2 id="enquire-title" className="mt-3 font-serif text-4xl font-medium md:text-6xl">
+                Let&apos;s plan <em className="font-normal text-[#f6d5bd]">your table.</em>
               </h2>
               <p className="mt-5 text-lg leading-relaxed text-cream/90">
                 Share a few details and the events team will reply within 1 business day. No payment is taken at this stage.
@@ -339,16 +397,31 @@ export default async function PrivateDiningPage() {
                 {[
                   "Send your enquiry",
                   "We reply within 1 business day with availability",
-                  "A 20% deposit confirms your booking",
+                  `A ${pricing.depositPercent}% deposit confirms your booking`,
                 ].map((step, i) => (
                   <li key={step} className="flex gap-4">
-                    <span className="grid size-8 shrink-0 place-items-center rounded-full border border-cream/50 font-serif">
+                    <span className="grid size-9 shrink-0 place-items-center rounded-full border border-cream/50 font-serif text-lg">
                       {i + 1}
                     </span>
-                    <span className="pt-1">{step}</span>
+                    <span className="pt-1.5">{step}</span>
                   </li>
                 ))}
               </ol>
+
+              <div className="relative mt-12 hidden aspect-[4/3] overflow-hidden rounded-t-full border-4 border-cream/15 md:block">
+                <Image src={photos.enquiry.src} alt={photos.enquiry.alt} fill sizes="(min-width: 1152px) 420px, 38vw" className="object-cover" />
+              </div>
+
+              <p className="mt-8 text-sm text-cream/85">
+                Prefer to talk?{" "}
+                <a className="font-semibold underline underline-offset-4" href={`tel:${business.phoneHref}`}>
+                  {business.phoneDisplay}
+                </a>{" "}
+                or{" "}
+                <a className="font-semibold underline underline-offset-4" href={`mailto:${business.email}`}>
+                  {business.email}
+                </a>
+              </p>
             </div>
             <div className="md:col-span-7">
               <EnquiryForm spaces={spaces.map(({ id, name, seated, standing }) => ({ id, name, seated, standing }))} />
@@ -358,18 +431,23 @@ export default async function PrivateDiningPage() {
       </main>
 
       {/* ---------- Footer ---------- */}
-      <footer className="bg-charcoal text-cream">
-        <div className="mx-auto grid max-w-6xl gap-10 px-5 py-16 md:grid-cols-3">
-          <div>
+      <footer className="relative overflow-hidden bg-charcoal text-cream">
+        <div className="mx-auto grid max-w-6xl gap-10 px-5 pb-10 pt-16 md:grid-cols-12">
+          <div className="md:col-span-5">
             <Wordmark light />
-            <p className="mt-4 text-sm leading-relaxed text-cream/80">
-              Northern Italian. Opened in {business.opened} by chef and owner {business.founder}.
+            <p className="mt-4 max-w-xs text-sm leading-relaxed text-cream/80">
+              Northern Italian in Neutral Bay. Opened in {business.opened} by chef and owner {business.founder}.
             </p>
+            <a href="#enquire" className={`${btnPrimary} mt-6 hidden md:inline-flex`}>
+              {hero.cta}
+            </a>
           </div>
-          <address className="not-italic text-sm leading-relaxed">
+          <address className="not-italic text-sm leading-relaxed md:col-span-3">
             <p className="eyebrow text-cream/70">Find us</p>
-            <p className="mt-3">{business.name}</p>
-            <p>{fullAddress}, Australia</p>
+            <p className="mt-3">{business.streetAddress}</p>
+            <p>
+              {business.locality} {business.region} {business.postalCode}
+            </p>
             <p className="mt-3">
               <a className="underline underline-offset-4" href={`tel:${business.phoneHref}`}>
                 {business.phoneDisplay}
@@ -381,22 +459,29 @@ export default async function PrivateDiningPage() {
               </a>
             </p>
           </address>
-          <div className="text-sm leading-relaxed">
+          <div className="text-sm leading-relaxed md:col-span-4">
             <p className="eyebrow text-cream/70">Opening hours</p>
             <ul className="mt-3 space-y-1">
               {hours.map((h) => (
-                <li key={h.label}>
-                  <span className="inline-block w-20 font-medium">{h.label}</span>
+                <li key={h.label} className="flex gap-4">
+                  <span className="w-16 shrink-0 font-medium">{h.label}</span>
                   {h.display}
                 </li>
               ))}
-              <li>
-                <span className="inline-block w-20 font-medium">Mon</span>
+              <li className="flex gap-4">
+                <span className="w-16 shrink-0 font-medium">Mon</span>
                 Closed
               </li>
             </ul>
           </div>
         </div>
+        {/* Oversized wordmark as a sign-off */}
+        <p
+          aria-hidden="true"
+          className="select-none whitespace-nowrap text-center font-serif text-[22vw] leading-[0.8] text-cream/[0.06] md:text-[15rem]"
+        >
+          Casa Lucia
+        </p>
         <p className="border-t border-cream/15 px-5 py-5 pb-28 text-center text-xs text-cream/70 md:pb-5">
           Casa Lucia is a fictional restaurant created for a practical test. Photos from Unsplash.
         </p>
