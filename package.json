@@ -7,7 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "sanity:seed": "tsx scripts/seed-sanity.ts && sanity dataset import scripts/seed.ndjson production --replace"
+    "sanity:seed": "tsx scripts/seed-sanity.ts && sanity dataset import scripts/seed.ndjson --dataset production --replace"
   },
   "dependencies": {
     "@sanity/image-url": "^2.2.0",
