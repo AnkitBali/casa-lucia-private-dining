@@ -7,12 +7,21 @@ import { GTM_ID, SITE_URL } from "@/lib/site";
 import "./globals.css";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" });
+// Upright Fraunces is preloaded (headings are above the fold). No extra variable
+// axes: opsz/SOFT more than doubled the file size and slowed the hero (LCP).
 const fraunces = Fraunces({
   subsets: ["latin"],
   variable: "--font-fraunces",
   display: "swap",
-  style: ["normal", "italic"],
-  axes: ["opsz", "SOFT"],
+});
+// Italic is only used for accent words, so it is not preloaded and never
+// competes with the hero image for bandwidth.
+const frauncesItalic = Fraunces({
+  subsets: ["latin"],
+  variable: "--font-fraunces-italic",
+  display: "swap",
+  style: "italic",
+  preload: false,
 });
 
 export const metadata: Metadata = {
@@ -34,7 +43,7 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     // suppressHydrationWarning: the head script sets data-theme before React hydrates.
-    <html lang="en-AU" className={`${inter.variable} ${fraunces.variable}`} suppressHydrationWarning>
+    <html lang="en-AU" className={`${inter.variable} ${fraunces.variable} ${frauncesItalic.variable}`} suppressHydrationWarning>
       <head>
         {/* beforeInteractive puts this tiny script in the server HTML <head>, so the theme is set before first paint (no flash). */}
         <Script id="theme-init" strategy="beforeInteractive">
