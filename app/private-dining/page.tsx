@@ -1,21 +1,13 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import EnquiryForm from "@/components/EnquiryForm";
-import {
-  business,
-  faqs,
-  hero,
-  hours,
-  intro,
-  kitchen,
-  meta,
-  pricing,
-  setMenus,
-  spaces,
-} from "@/lib/content";
+import { business, hours } from "@/lib/content";
+import { getPageContent } from "@/lib/getContent";
 import { faqJsonLd, restaurantJsonLd, toJson } from "@/lib/jsonld";
 
-export const metadata: Metadata = {
+export async function generateMetadata(): Promise<Metadata> {
+  const { meta } = await getPageContent();
+  return {
   title: meta.title,
   description: meta.description,
   alternates: { canonical: meta.path },
@@ -29,7 +21,8 @@ export const metadata: Metadata = {
     // The image comes from app/private-dining/opengraph-image.tsx
   },
   twitter: { card: "summary_large_image", title: meta.title, description: meta.description },
-};
+  };
+}
 
 const aud = (n: number) => `A$${n.toLocaleString("en-AU")}`;
 const fullAddress = `${business.streetAddress}, ${business.locality} ${business.region} ${business.postalCode}`;
@@ -61,16 +54,18 @@ function Wordmark({ light = false }: { light?: boolean }) {
   );
 }
 
-export default function PrivateDiningPage() {
+export default async function PrivateDiningPage() {
+  const content = await getPageContent();
+  const { hero, intro, kitchen, spaces, setMenus, pricing, faqs } = content;
   return (
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: toJson(restaurantJsonLd) }}
+        dangerouslySetInnerHTML={{ __html: toJson(restaurantJsonLd(content)) }}
       />
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: toJson(faqJsonLd) }}
+        dangerouslySetInnerHTML={{ __html: toJson(faqJsonLd(content)) }}
       />
 
       {/* ---------- Hero ---------- */}
@@ -356,7 +351,7 @@ export default function PrivateDiningPage() {
               </ol>
             </div>
             <div className="md:col-span-7">
-              <EnquiryForm />
+              <EnquiryForm spaces={spaces.map(({ id, name, seated, standing }) => ({ id, name, seated, standing }))} />
             </div>
           </div>
         </section>

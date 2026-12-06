@@ -6,6 +6,7 @@ import {
   emptyValues,
   validateEnquiry,
 } from "@/lib/validation";
+import { getPageContent } from "@/lib/getContent";
 
 export type EnquiryState =
   | { status: "idle"; values: EnquiryValues; errors: EnquiryErrors }
@@ -37,7 +38,8 @@ export async function submitEnquiry(
     message: str(formData, "message").trim(),
   };
 
-  const errors = validateEnquiry(values);
+  const { spaces } = await getPageContent();
+  const errors = validateEnquiry(values, spaces);
   if (Object.keys(errors).length > 0) return { status: "error", values, errors };
 
   // No email service for this test: log the enquiry on the server.

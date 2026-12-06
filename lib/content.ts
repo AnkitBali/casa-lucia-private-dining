@@ -153,8 +153,6 @@ export const pricing = {
   minSpendWeekend: 2500,
   minSpendOther: 1500,
   depositPercent: 20,
-  summary:
-    "Minimum spend for La Cantina is A$2,500 on Friday and Saturday nights and A$1,500 at other times. A 20% deposit confirms your booking.",
 };
 
 export const faqs: { question: string; answer: string }[] = [

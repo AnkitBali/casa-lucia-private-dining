@@ -1,9 +1,10 @@
-import { business, faqs, hours, setMenus } from "./content";
+import { business, hours } from "./content";
+import type { PageContent } from "./getContent";
 import { SITE_URL } from "./site";
 
 const pageUrl = `${SITE_URL}/private-dining`;
 
-export const restaurantJsonLd = {
+export const restaurantJsonLd = ({ setMenus }: Pick<PageContent, "setMenus">) => ({
   "@context": "https://schema.org",
   "@type": "Restaurant",
   "@id": `${SITE_URL}/#restaurant`,
@@ -46,9 +47,9 @@ export const restaurantJsonLd = {
       unitText: "per guest",
     },
   })),
-};
+});
 
-export const faqJsonLd = {
+export const faqJsonLd = ({ faqs }: Pick<PageContent, "faqs">) => ({
   "@context": "https://schema.org",
   "@type": "FAQPage",
   mainEntity: faqs.map((f) => ({
@@ -56,7 +57,7 @@ export const faqJsonLd = {
     name: f.question,
     acceptedAnswer: { "@type": "Answer", text: f.answer },
   })),
-};
+});
 
 /** Escape "<" so content can never close the script tag. */
 export const toJson = (data: unknown) => JSON.stringify(data).replace(/</g, "\\u003c");

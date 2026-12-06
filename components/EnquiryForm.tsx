@@ -4,7 +4,8 @@ import { useActionState, useEffect, useRef, useState } from "react";
 import { submitEnquiry, type EnquiryState } from "@/app/private-dining/actions";
 import { form as copy } from "@/lib/content";
 import {
-  SPACE_OPTIONS,
+  spaceOptions,
+  type SpaceInfo,
   type EnquiryErrors,
   type EnquiryValues,
   emptyValues,
@@ -50,7 +51,7 @@ function Field({
   );
 }
 
-export default function EnquiryForm() {
+export default function EnquiryForm({ spaces }: { spaces: SpaceInfo[] }) {
   const [state, action, pending] = useActionState(submitEnquiry, initialState);
   const [clientErrors, setClientErrors] = useState<EnquiryErrors>({});
   const formRef = useRef<HTMLFormElement>(null);
@@ -91,7 +92,7 @@ export default function EnquiryForm() {
       occasion: get("occasion"),
       message: get("message"),
     };
-    const found = validateEnquiry(v);
+    const found = validateEnquiry(v, spaces);
     setClientErrors(found);
     if (Object.keys(found).length > 0) {
       e.preventDefault();
@@ -174,7 +175,7 @@ export default function EnquiryForm() {
           <select id="space" name="space" required defaultValue={values.space}
             aria-invalid={invalid("space")} aria-describedby={described("space")} className={field}>
             <option value="" disabled>Choose a space</option>
-            {SPACE_OPTIONS.map((o) => (
+            {spaceOptions(spaces).map((o) => (
               <option key={o.value} value={o.value}>{o.label}</option>
             ))}
           </select>

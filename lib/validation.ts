@@ -1,6 +1,8 @@
-import { spaces } from "./content";
+import { spaces as defaultSpaces, type Space } from "./content";
 
-export const SPACE_OPTIONS = [
+export type SpaceInfo = Pick<Space, "id" | "name" | "seated" | "standing">;
+
+export const spaceOptions = (spaces: SpaceInfo[]) => [
   ...spaces.map((s) => ({ value: s.id as string, label: s.name })),
   { value: "unsure", label: "Not sure yet" },
 ];
@@ -37,7 +39,11 @@ export function todaySydney(): string {
 }
 
 /** Shared by the browser and the server action so the rules never drift. */
-export function validateEnquiry(v: EnquiryValues, today = todaySydney()): EnquiryErrors {
+export function validateEnquiry(
+  v: EnquiryValues,
+  spaces: SpaceInfo[] = defaultSpaces,
+  today = todaySydney(),
+): EnquiryErrors {
   const e: EnquiryErrors = {};
 
   if (v.name.trim().length < 2) e.name = "Please enter your full name.";
@@ -58,7 +64,7 @@ export function validateEnquiry(v: EnquiryValues, today = todaySydney()): Enquir
   if (!/^\d+$/.test(v.guests) || guests < 1) e.guests = "Please enter the number of guests.";
   else if (guests > 120) e.guests = "We host up to 120 guests. Please tell us more in the message.";
 
-  if (!SPACE_OPTIONS.some((o) => o.value === v.space)) e.space = "Please choose a space.";
+  if (!spaceOptions(spaces).some((o) => o.value === v.space)) e.space = "Please choose a space.";
 
   if (!v.occasion.trim()) e.occasion = "Please choose an occasion.";
 
