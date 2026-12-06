@@ -45,10 +45,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     // suppressHydrationWarning: the head script sets data-theme before React hydrates.
     <html lang="en-AU" className={`${inter.variable} ${fraunces.variable} ${frauncesItalic.variable}`} suppressHydrationWarning>
       <head>
-        {/* beforeInteractive puts this tiny script in the server HTML <head>, so the theme is set before first paint (no flash). */}
-        <Script id="theme-init" strategy="beforeInteractive">
-          {themeInitScript}
-        </Script>
+        {/* Plain inline script, run while the HTML is parsed: sets the theme before first paint (no flash).
+            next/script's beforeInteractive queues it until Next's runtime boots, which is too late. */}
+        <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
       </head>
       {/* suppressHydrationWarning: browser extensions (e.g. ColorZilla's cz-shortcut-listen) add attributes to <body>. */}
       <body className="min-h-dvh antialiased" suppressHydrationWarning>
