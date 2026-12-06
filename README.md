@@ -17,58 +17,55 @@ npm run build && npm start
 
 The page copy lives in two places, in this order:
 
-1. **Sanity Studio at [`/studio`](https://casa-lucia-private-dining.vercel.app/studio)**, connected to Sanity project `5qw6wh9e` (public `production` dataset). Editors sign in with their Sanity account; ask me for an invite. One "Private dining page" document holds the hero, intro, spaces, set menus, minimum spend, FAQs, the "Good to know" tiles, the photos and the page title/description. Fields are grouped into tabs (SEO, Hero, Spaces, Set menus, FAQs) so the SEO team can find things without reading code.
-2. **[`lib/content.ts`](lib/content.ts)** is the fallback and the seed. If Sanity isn't configured, is unreachable, or an editor leaves a field empty, the page uses this file, so the site can never break because of the CMS.
+1. **The Casa Lucia dashboard at [`/admin`](https://casa-lucia-private-dining.vercel.app/admin)**: a custom, branded editor with a username and password. Nobody sees Sanity: the dashboard reads and writes Sanity on the server. It has one page per part of the site (top of page, story and kitchen, spaces, set menus, pricing and booking, FAQs, "Good to know", Google and sharing), with photo uploads, character counters, add/remove/reorder for lists, and validation. Saved changes appear on the live page within a few seconds.
+2. **[`lib/content.ts`](lib/content.ts)** is the fallback and the seed. If Sanity isn't configured, is unreachable, or a field is empty, the page uses this file, so the site can never break because of the CMS.
 
 Business facts that feed the Restaurant schema (address, phone, email, opening hours) stay in `lib/content.ts` on purpose: they rarely change, and a typo there would break structured data.
 
 The visible page, the FAQPage schema and the Restaurant schema's Offers all come from the same data, so they cannot drift apart.
 
+### How the dashboard works
+
+- **Sign-in:** [`proxy.ts`](proxy.ts) sends anyone without a valid session to [`/admin/login`](app/admin/login/page.tsx). A correct username and password sets a signed, HttpOnly cookie for 8 hours. Every dashboard page and Server Action checks the session again ([`lib/adminSession.ts`](lib/adminSession.ts)), because Server Actions can be called directly. Credentials are env vars, not code, because this repo is public.
+- **Editing:** [`lib/adminSections.ts`](lib/adminSections.ts) describes every editable field once. The editor UI ([`components/admin/SectionEditor.tsx`](components/admin/SectionEditor.tsx)) is drawn from it, and the save action ([`lib/sanityAdmin.ts`](lib/sanityAdmin.ts)) only accepts fields listed there, coerces types and checks limits before writing.
+- **Photos** are uploaded through the Server Action (4 MB max) to Sanity's asset store and served to visitors through `next/image`.
+- **Going live:** after a save, the action calls `updateTag`, so the static page rebuilds with the new copy on its next visit.
+- **Security:** the Sanity write token stays on the server. The browser never talks to Sanity and never sees a token.
+
+### Enquiries
+
+Every enquiry sent from the form is saved and listed in the dashboard under **Enquiries** ([`app/admin/(dash)/enquiries`](app/admin/(dash)/enquiries/page.tsx)), newest first, with a "new" count in the sidebar and on the overview. Each enquiry has its full details, "Reply by email" and "Call" buttons, a status (New, Contacted, Booked, Closed) and private team notes.
+
+Enquiries contain names, emails and phone numbers, so they are stored in a **separate private Sanity dataset** (`enquiries`), not the public one that holds the page copy. Without the server's token, a query on that dataset returns nothing (checked). If saving an enquiry ever fails, the visitor sees an error with the phone number instead of a false "sent".
+
 ### How Sanity keeps the page fast
 
-The page is still **static**. [`lib/getContent.ts`](lib/getContent.ts) fetches from Sanity on the server at build time, with a cache tag. When an editor publishes, a Sanity webhook calls [`/api/revalidate`](app/api/revalidate/route.ts), which checks the signature and expires that tag, so the next request rebuilds the page with the new copy. Tested on the live site: an edit in Sanity showed on the page about 7 seconds later. Visitors never wait on Sanity, no Sanity JavaScript ships to `/private-dining` (the Studio's code only loads on `/studio`), and Sanity photos are served through `next/image` like the local ones.
+The page is still **static**. [`lib/getContent.ts`](lib/getContent.ts) fetches from Sanity on the server at build time, with a cache tag. Saving in the dashboard expires that tag, and so does a Sanity webhook ([`/api/revalidate`](app/api/revalidate/route.ts), signature-checked) for edits made any other way. Visitors never wait on Sanity, and no Sanity JavaScript ships to `/private-dining`.
 
-### Connecting a Sanity project
+### Setting up your own copy
 
-The live site is already connected. These steps are for setting up your own copy.
+The live site is already connected (Sanity project `5qw6wh9e`). For your own copy:
 
 ```bash
 npx sanity login
 npx sanity projects create "Casa Lucia" --dataset production --dataset-visibility public
+npx sanity dataset create enquiries --visibility private
+npm run sanity:seed   # copies lib/content.ts and the photos into Sanity
 ```
 
-Put the project ID in `.env.local` and in Vercel's environment variables:
+Create an API token with the **Editor** role in sanity.io/manage → API → Tokens, then set these in `.env.local` and in Vercel:
 
 | Variable | Value |
 |---|---|
 | `NEXT_PUBLIC_SANITY_PROJECT_ID` | the project ID |
 | `NEXT_PUBLIC_SANITY_DATASET` | `production` |
-| `SANITY_REVALIDATE_SECRET` | any long random string (also used in the webhook below) |
+| `SANITY_WRITE_TOKEN` | the Editor token (server-only) |
+| `SANITY_REVALIDATE_SECRET` | any long random string (also used in the webhook) |
+| `ADMIN_USERNAME` | dashboard username |
+| `ADMIN_PASSWORD` | dashboard password (use a strong one) |
+| `ADMIN_SESSION_SECRET` | long random string that signs the session cookie |
 
-Then:
-
-```bash
-npx sanity cors add http://localhost:3000 --credentials
-npx sanity cors add https://casa-lucia-private-dining.vercel.app --credentials
-npm run sanity:seed   # copies lib/content.ts and the photos into Sanity
-```
-
-Finally, in sanity.io/manage → API → Webhooks, add a webhook: URL `https://casa-lucia-private-dining.vercel.app/api/revalidate`, dataset `production`, trigger on create/update/delete, filter `_type == "privateDiningPage"`, projection `{_type}`, and the same secret.
-
-### Studio sign-in
-
-`/studio` sits behind its own login screen ([`proxy.ts`](proxy.ts), [`app/studio/login`](app/studio/login/page.tsx)). Without a valid session cookie, every `/studio` URL redirects to `/studio/login`. A correct username and password sets a signed, HttpOnly cookie for 8 hours. `/studio/logout` ends the session. The credentials are env vars, not code, because this repo is public:
-
-| Variable | Value |
-|---|---|
-| `STUDIO_USERNAME` | login username |
-| `STUDIO_PASSWORD` | login password |
-| `STUDIO_SESSION_SECRET` | long random string that signs the session cookie |
-| `SANITY_STUDIO_EDITOR_TOKEN` | Sanity API token with the Editor role (server-only) |
-
-Changing the password or the secret signs everyone out.
-
-After this login the Studio opens already signed in: there is no second Sanity login. [`/studio/token`](app/studio/token/route.ts) hands the Studio a Sanity **Editor** token (`SANITY_STUDIO_EDITOR_TOKEN`, an env var scoped to this project only), and only to a request with a valid session cookie. [`AutoSignInStudio`](components/AutoSignInStudio.tsx) stores it where Studio looks for its token before Studio loads. `/studio/logout` clears the cookie and, via `Clear-Site-Data`, the stored token. The trade-off is that the admin password now protects edit access to the content, so use a strong one in production. To revoke access, delete the token in sanity.io/manage → API → Tokens.
+Changing the password or the session secret signs everyone out. Optionally add a webhook in sanity.io/manage → API → Webhooks: URL `https://<your-domain>/api/revalidate`, dataset `production`, filter `_type == "privateDiningPage"`, projection `{_type}`, and the same secret.
 
 Other optional env vars: `NEXT_PUBLIC_SITE_URL` (canonical origin; defaults to the Vercel production URL) and `NEXT_PUBLIC_GTM_ID` (defaults to `GTM-XXXXXXX`).
 
@@ -77,18 +74,20 @@ Other optional env vars: `NEXT_PUBLIC_SITE_URL` (canonical origin; defaults to t
 | Requirement | Where |
 |---|---|
 | Content in server HTML | Static prerender; page is a Server Component, only the form is a client component |
-| Metadata, canonical, Open Graph | `app/private-dining/page.tsx` (Metadata API) + `opengraph-image.tsx` |
+| Metadata, canonical, Open Graph | `app/private-dining/page.tsx` (Metadata API) + `opengraph-image.jpg` (1200×630, 38 KB) |
 | JSON-LD (Restaurant, FAQPage) | `lib/jsonld.ts`; Offer entries for the three set menus (real per-guest AUD prices) |
 | sitemap.xml, robots.txt | `app/sitemap.ts`, `app/robots.ts` |
 | Enquiry form | `components/EnquiryForm.tsx`, Server Action in `app/private-dining/actions.ts`, shared rules in `lib/validation.ts` |
 | Lead tracking | `generate_lead` pushed to `window.dataLayer` with `space` and `guests` on success; GTM loads with `lazyOnload` |
 | Mobile first | Checked at 375px, no horizontal scroll; sticky "Enquire" bar on phones |
-| Content editing (bonus) | Sanity Studio at `/studio`, with `lib/content.ts` as fallback and seed; webhook revalidation |
+| Content editing (bonus) | Custom dashboard at `/admin` backed by Sanity, with `lib/content.ts` as fallback and seed |
+| Enquiry inbox | Enquiries saved to a private Sanity dataset and managed under Enquiries in the dashboard |
+| Favicon | `app/favicon.ico` (16/32/48px), `app/icon.png`, `app/apple-icon.png`: a CL monogram in the brand serif |
 | Offer schema (bonus) | The three set menus as `Offer`s with per-guest AUD prices. No `Event`: the brief has no dated events |
 | Light and dark theme | `components/ThemeProvider.tsx` (React Context) and `components/ThemeToggle.tsx` |
 | Sticky header | `components/StickyHeader.tsx`: transparent over the hero, a solid bar once you scroll |
 
-Form rules beyond the brief: guests cannot exceed the chosen space's standing capacity, and whole-restaurant hire only accepts Sundays and Mondays. A hidden honeypot field catches simple bots. Enquiries are logged on the server with `console.log`.
+Form rules beyond the brief: guests cannot exceed the chosen space's standing capacity, and whole-restaurant hire only accepts Sundays and Mondays. A hidden honeypot field catches simple bots. Enquiries are saved to a private dataset and appear in the dashboard.
 
 ## Design (Part 2)
 
@@ -171,4 +170,4 @@ All photos are from [Unsplash](https://unsplash.com), free to use under the Unsp
 - No facts were added beyond the brief. The Event schema is deliberately omitted: there are no dated events to describe accurately.
 - Set-menu labels (Lunch, Classic, Tasting) are English glosses of the Italian names, not new facts.
 - The "Good to know" tiles restate FAQ facts (kids, parking, access, cakeage) in short form; they add nothing new.
-- `/studio` and `/api/` are disallowed in `robots.txt`, and the Studio is excluded from the sitemap.
+- `/admin` and `/api/` are disallowed in `robots.txt`, dashboard pages are `noindex`, and neither is in the sitemap. The old `/studio` URL redirects to `/admin`.
