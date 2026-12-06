@@ -3,7 +3,8 @@
 Landing page for the fictional Casa Lucia Ristorante (Neutral Bay, Sydney), built for the Hupik Web Developer Practical Test.
 Page: `/private-dining` (the home page `/` redirects there).
 
-- **Live URL:** _add Vercel URL after deploy_
+- **Live URL:** https://casa-lucia-private-dining.vercel.app/private-dining
+- **Repo:** https://github.com/AnkitBali/casa-lucia-private-dining
 - **Stack:** Next.js 16 (App Router), TypeScript, Tailwind CSS v4, `next/font`, `next/image`
 
 ```bash
@@ -53,11 +54,27 @@ Brand: terracotta, olive, cream and charcoal only. Fraunces (serif, with italics
 Static. The content never changes per visitor, so the page is prerendered at build time and served from the CDN: fastest possible TTFB, nothing to wait on, and every crawler gets full HTML. Only the form hydrates. The form's date `min` is set after mount so the build date is not baked into static HTML.
 
 ### 2. PageSpeed scores
-_Run PageSpeed Insights (mobile) on the Vercel URL and paste the screenshot and numbers here: Performance __ / Accessibility __._
-Changes expected to matter most: (1) static prerender with a Server Component page and a tiny client bundle; (2) `next/font` self-hosting with `display: swap` and loading GTM with `lazyOnload` so it stays off the critical path.
+Mobile, on the live Vercel URL ([full report](https://pagespeed.web.dev/analysis/https-casa-lucia-private-dining-vercel-app-private-dining/a24jngbe6iqradsx0yv9dv?form_factor=mobile)):
+
+| Performance | Accessibility | Best Practices | SEO |
+|---|---|---|---|
+| **98** | **100** | **100** | **100** |
+
+FCP 1.0 s · LCP 1.0 s · TBT 50 ms · CLS 0
+
+![PageSpeed Insights mobile scores](design/pagespeed-mobile.jpg)
+
+The two changes that helped speed most:
+1. **Static prerender with a Server Component page.** The HTML is built once and served from Vercel's CDN, and only the form ships JavaScript. Nothing waits on a server or a client fetch before the content paints.
+2. **Keeping the critical path clean.** The hero photo goes through `next/image` with `priority` and `fetchPriority="high"`, so it is preloaded in AVIF/WebP at the right width. Fonts are self-hosted by `next/font` (no request to Google Fonts), and GTM loads with `lazyOnload` after the page is idle, so it never competes with LCP.
 
 ### 3. How crawlers can read it
-Checked View Source / `curl` on the production build: headings, spaces, menus, FAQs, address and phone are all in the raw HTML, plus both JSON-LD blocks (parsed with a script to confirm valid JSON and 8 FAQ entries matching the 8 visible `<details>` items). _Add: Schema Markup Validator result and Rich Results Test on the live URL._
+- **Raw HTML:** fetched the live page with `curl` (no JavaScript) and checked that the headings, spaces, set menus, all 8 FAQs, the address and the phone number are in the response.
+- **Schema:** ran the live URL through the [Schema Markup Validator](https://validator.schema.org/#url=https%3A%2F%2Fcasa-lucia-private-dining.vercel.app%2Fprivate-dining): Restaurant and FAQPage both have **0 errors and 0 warnings**. I also checked that the 8 FAQ schema entries match the 8 visible questions, because both are generated from `lib/content.ts`.
+- **Crawl files:** `/robots.txt` allows everything and points to `/sitemap.xml`, which lists the canonical `/private-dining` URL. The canonical and Open Graph URLs use the production domain.
+- **AI assistants:** these mostly read raw HTML and don't run JavaScript, so the curl check is the one that matters for them. The answers they need (rooms, capacities, prices, minimum spend, address, hours) are plain text in the HTML and in the schema.
+
+![Schema Markup Validator: 0 errors, 0 warnings](design/schema-validator.jpg)
 
 ### 4. AI tools
 Claude Code wrote the first pass of the scaffold, content file, schema and form. One correction: it first exported an `initialState` constant from the `"use server"` actions file, which broke at prerender because server-action files may only export async functions; I moved the constant into the client component. It also used `new Date()` during prerender for the date input `min`, which the build flagged; I moved that into an effect. In the redesign it labelled Classico as a "Dinner" menu, which the brief never says; I replaced it with a plain gloss of the name. It also left the form labels inheriting cream text on a white card, so they were invisible, which I caught in the browser.
