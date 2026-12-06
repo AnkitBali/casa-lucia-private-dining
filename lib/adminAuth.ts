@@ -1,16 +1,16 @@
-// Simple username/password gate in front of /studio.
+// Username/password sign-in for the /admin dashboard.
 // Credentials live in env vars (never in the repo, which is public):
-//   STUDIO_USERNAME, STUDIO_PASSWORD, STUDIO_SESSION_SECRET
+//   ADMIN_USERNAME, ADMIN_PASSWORD, ADMIN_SESSION_SECRET
 // Uses Web Crypto only, so it runs in proxy.ts and in Server Actions alike.
 
-export const STUDIO_COOKIE = "casa-lucia-studio";
-export const STUDIO_SESSION_HOURS = 8;
+export const ADMIN_COOKIE = "casa-lucia-admin";
+export const ADMIN_SESSION_HOURS = 8;
 
-const username = () => process.env.STUDIO_USERNAME ?? "";
-const password = () => process.env.STUDIO_PASSWORD ?? "";
-const secret = () => process.env.STUDIO_SESSION_SECRET ?? "";
+const username = () => process.env.ADMIN_USERNAME ?? "";
+const password = () => process.env.ADMIN_PASSWORD ?? "";
+const secret = () => process.env.ADMIN_SESSION_SECRET ?? "";
 
-export const studioAuthConfigured = () => Boolean(username() && password() && secret());
+export const adminAuthConfigured = () => Boolean(username() && password() && secret());
 
 const enc = new TextEncoder();
 
@@ -29,19 +29,19 @@ async function safeEqual(a: string, b: string) {
 }
 
 export async function checkCredentials(user: string, pass: string) {
-  if (!studioAuthConfigured()) return false;
+  if (!adminAuthConfigured()) return false;
   const [u, p] = await Promise.all([safeEqual(user, username()), safeEqual(pass, password())]);
   return u && p;
 }
 
 /** Session cookie value: "<expiry>.<signature>". Changing the password or secret signs everyone out. */
 export async function createSession() {
-  const expires = Date.now() + STUDIO_SESSION_HOURS * 3600 * 1000;
+  const expires = Date.now() + ADMIN_SESSION_HOURS * 3600 * 1000;
   return `${expires}.${await hmac(`session:${expires}:${username()}:${password()}`)}`;
 }
 
 export async function isValidSession(value: string | undefined) {
-  if (!value || !studioAuthConfigured()) return false;
+  if (!value || !adminAuthConfigured()) return false;
   const [expires, sig] = value.split(".");
   if (!expires || !sig || Number(expires) < Date.now()) return false;
   return safeEqual(sig, await hmac(`session:${expires}:${username()}:${password()}`));

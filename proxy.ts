@@ -1,18 +1,18 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { isValidSession, STUDIO_COOKIE } from "@/lib/studioAuth";
+import { ADMIN_COOKIE, isValidSession } from "@/lib/adminAuth";
 
-// Gate the Sanity Studio: no valid session cookie → the login screen.
+// Gate the dashboard: no valid session cookie → the sign-in screen.
 export async function proxy(request: NextRequest) {
   const { pathname, search } = request.nextUrl;
-  if (pathname === "/studio/login" || pathname === "/studio/logout") return NextResponse.next();
+  if (pathname === "/admin/login") return NextResponse.next();
 
-  if (await isValidSession(request.cookies.get(STUDIO_COOKIE)?.value)) return NextResponse.next();
+  if (await isValidSession(request.cookies.get(ADMIN_COOKIE)?.value)) return NextResponse.next();
 
-  const login = new URL("/studio/login", request.url);
-  login.searchParams.set("next", pathname + search);
+  const login = new URL("/admin/login", request.url);
+  if (pathname !== "/admin") login.searchParams.set("next", pathname + search);
   return NextResponse.redirect(login);
 }
 
 export const config = {
-  matcher: ["/studio", "/studio/:path*"],
+  matcher: ["/admin", "/admin/:path*"],
 };
