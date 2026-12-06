@@ -55,6 +55,18 @@ npm run sanity:seed   # copies lib/content.ts and the photos into Sanity
 
 Finally, in sanity.io/manage → API → Webhooks, add a webhook: URL `https://casa-lucia-private-dining.vercel.app/api/revalidate`, dataset `production`, trigger on create/update/delete, filter `_type == "privateDiningPage"`, projection `{_type}`, and the same secret.
 
+### Studio sign-in
+
+`/studio` sits behind its own login screen ([`proxy.ts`](proxy.ts), [`app/studio/login`](app/studio/login/page.tsx)). Without a valid session cookie, every `/studio` URL redirects to `/studio/login`. A correct username and password sets a signed, HttpOnly cookie for 8 hours. `/studio/logout` ends the session. The credentials are env vars, not code, because this repo is public:
+
+| Variable | Value |
+|---|---|
+| `STUDIO_USERNAME` | login username |
+| `STUDIO_PASSWORD` | login password |
+| `STUDIO_SESSION_SECRET` | long random string that signs the session cookie |
+
+Changing the password or the secret signs everyone out. Saving content still needs a Sanity account that is a member of the project, so this gate is an extra layer in front of Sanity's own sign-in, not a replacement for it.
+
 Other optional env vars: `NEXT_PUBLIC_SITE_URL` (canonical origin; defaults to the Vercel production URL) and `NEXT_PUBLIC_GTM_ID` (defaults to `GTM-XXXXXXX`).
 
 ## What is built
