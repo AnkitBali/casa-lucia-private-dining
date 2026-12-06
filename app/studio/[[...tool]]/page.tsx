@@ -1,5 +1,4 @@
-import { NextStudio } from "next-sanity/studio";
-import config from "@/sanity.config";
+import AutoSignInStudio from "@/components/AutoSignInStudio";
 import { sanityEnabled } from "@/sanity/env";
 
 // Sanity Studio at /studio. Its JavaScript only loads on this route,
@@ -20,5 +19,6 @@ export default function StudioPage() {
       </main>
     );
   }
-  return <NextStudio config={config} />;
+  // Behind the admin login (proxy.ts); signs Studio in with the site's editor token.
+  return <AutoSignInStudio />;
 }
